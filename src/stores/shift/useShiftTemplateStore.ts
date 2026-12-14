@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import { fetchShiftTemplatesAPI, createShiftTemplateAPI, updateShiftTemplateAPI, deleteShiftTemplateAPI } from "src/services/api.services";
 import { PaginationMeta } from "src/types/api";
@@ -29,7 +30,7 @@ export const useShiftTemplateStore = create<ShiftTemplateStore>((set, get) => {
         const list = get().templates;
 
         if (action === "create") {
-            set({ templates: [...list, data] });
+            set({ templates: upsertById(list, data) });
         }
 
         if (action === "update") {
@@ -69,10 +70,10 @@ export const useShiftTemplateStore = create<ShiftTemplateStore>((set, get) => {
         addTemplate: async (payload) => {
             try {
                 const res = await createShiftTemplateAPI(payload);
-                const created = res.data.data || res.data;
+                const created = extractEntity(res);
 
                 if (created) {
-                    set({ templates: [...get().templates, created] });
+                    set({ templates: upsertById(get().templates, created) });
                 }
             } catch (error) {
                 throw error;
@@ -82,7 +83,7 @@ export const useShiftTemplateStore = create<ShiftTemplateStore>((set, get) => {
         updateTemplate: async (id, data) => {
             try {
                 const res = await updateShiftTemplateAPI(id, data);
-                const updated = res.data.data || res.data;
+                const updated = extractEntity(res) ?? {};
 
                 set({
                     templates: get().templates.map(t =>

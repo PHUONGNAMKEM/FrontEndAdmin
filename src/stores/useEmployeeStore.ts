@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { createEmployeeAPI, deleteEmployeeAPI, fetchEmployeeAPI, fetchFilteredEmployeesAPI, updateEmployeeAPI } from "src/services/api.services";
 import { hubConnection, startConnection } from "src/services/signalr";
 import { ApiResponse, PaginationMeta } from "src/types/api";
@@ -28,7 +29,7 @@ export const useEmployeeStore = create<EmployeeStore>((set, get) => {
         const employees = get().employees;
 
         if (action === "create") {
-            set({ employees: [...employees, data] });
+            set({ employees: upsertById(employees, data) });
         }
 
         if (action === "update") {
@@ -93,9 +94,9 @@ export const useEmployeeStore = create<EmployeeStore>((set, get) => {
         addEmployee: async (payload) => {
             try {
                 const res = await createEmployeeAPI(payload);
-                const created = res.data.data || res.data;
+                const created = extractEntity(res);
                 if (created) {
-                    set({ employees: [...get().employees, created] });
+                    set({ employees: upsertById(get().employees, created) });
                 }
             } catch (err: any) {
                 console.error("Thêm nhân viên không thành công:", err);
@@ -106,7 +107,7 @@ export const useEmployeeStore = create<EmployeeStore>((set, get) => {
         updateEmployee: async (id, data) => {
             try {
                 const res = await updateEmployeeAPI(id, data);
-                const updated = res.data.data || res.data;
+                const updated = extractEntity(res) ?? {};
 
                 // Cập nhật trong state
                 set({

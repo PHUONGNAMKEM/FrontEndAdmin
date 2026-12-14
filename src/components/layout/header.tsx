@@ -15,7 +15,7 @@ import { AuthContext } from "../context/auth.context";
 import { logoutAPI } from "../../services/api.me.service";
 import "./layoutStyle/header.scss"
 import { useTheme } from "@components/context/ThemeContext";
-import { ArrowBigRightDash, Bell, BellDot, BellRing, Cannabis, CircleArrowRight, Crown, House, KeyRound, List, ListTodo, LogIn, LogOut, PartyPopper, Settings, UserSquare2 } from "lucide-react";
+import { ArrowBigRightDash, Bell, BellDot, BellRing, Cannabis, CircleArrowRight, Crown, House, KeyRound, List, ListTodo, LogIn, LogOut, PartyPopper, Settings } from "lucide-react";
 import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
 import './header.scss';
 import { useNotificationHistoryStore } from "src/stores/notification/useNotificationHistoryStore";
@@ -99,11 +99,7 @@ const Header = () => {
                     key: "login",
                     icon: <IconWrapper Icon={LogIn} />,
                 },
-                {
-                    label: <Link to={"/register"}>Register</Link>,
-                    key: "register",
-                    icon: <IconWrapper Icon={UserSquare2} />,
-                },
+                // Đã tắt tự đăng ký: tài khoản do HR/Admin cấp
             ]
             : []),
 

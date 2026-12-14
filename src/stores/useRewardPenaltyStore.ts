@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { createRewardPenaltyAPI, deleteRewardPenaltyAPI, fetchRewardPenaltyAPI, filterRewardPenaltyAPI, updateRewardPenaltyAPI } from "src/services/api.services";
 import { PaginationMeta } from "src/types/api";
 import { RewardPenalty } from "src/types/rewardPenalty/RequardPenalty";
@@ -53,9 +54,9 @@ export const useRewardPenaltyStore = create<RewardPenaltyStore>((set, get) => ({
     addRewardPenalty: async (payload) => {
         try {
             const res = await createRewardPenaltyAPI(payload);
-            const created = res.data.data || res.data;
+            const created = extractEntity(res);
             if (created) {
-                set({ rewardPenalties: [...get().rewardPenalties, created] });
+                set({ rewardPenalties: upsertById(get().rewardPenalties, created) });
             }
             return created;
         } catch (err: any) {
@@ -67,7 +68,7 @@ export const useRewardPenaltyStore = create<RewardPenaltyStore>((set, get) => ({
     updateRewardPenalty: async (id, data) => {
         try {
             const res = await updateRewardPenaltyAPI(id, data);
-            const updated = res.data.data || res.data;
+            const updated = extractEntity(res) ?? {};
             set({
                 rewardPenalties: get().rewardPenalties.map((e) =>
                     e.id === id ? { ...e, ...updated } : e

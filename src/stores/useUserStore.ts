@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import { fetchUsersAPI, createUserAPI, updateUserAPI, deleteUserAPI, filterUsersAPI, } from "src/services/api.services";
 import { User } from "src/types/user/User";
@@ -29,7 +30,7 @@ export const useUserStore = create<UserStore>((set, get) => {
         const users = get().users;
 
         if (action === "create") {
-            set({ users: [...users, data] });
+            set({ users: upsertById(users, data) });
         }
 
         if (action === "update") {
@@ -71,7 +72,7 @@ export const useUserStore = create<UserStore>((set, get) => {
             try {
                 const res = await createUserAPI(payload);
 
-                const created = res.data.data || res.data;
+                const created = extractEntity(res);
                 if (created) {
                     set({ users: [created, ...get().users] });
                 }
@@ -87,7 +88,7 @@ export const useUserStore = create<UserStore>((set, get) => {
             try {
                 const res = await updateUserAPI(id, data);
 
-                const updated = res.data.data || res.data;
+                const updated = extractEntity(res) ?? {};
 
                 set({
                     users: get().users.map((u) =>

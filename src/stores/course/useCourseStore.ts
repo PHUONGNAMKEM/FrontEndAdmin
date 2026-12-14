@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import { fetchCourseAPI, createCourseAPI, updateCourseAPI, deleteCourseAPI, } from "src/services/api.services";
 import { PaginationMeta } from "src/types/api";
@@ -35,9 +36,9 @@ export const useCourseStore = create<CourseStore>((set, get) => ({
     addCourse: async (payload) => {
         try {
             const res = await createCourseAPI(payload);
-            const created = res.data.data || res.data;
+            const created = extractEntity(res);
             if (created) {
-                set({ courses: [...get().courses, created] });
+                set({ courses: upsertById(get().courses, created) });
             }
         } catch (err: any) {
             console.error("Thêm khóa học thất bại:", err);
@@ -48,7 +49,7 @@ export const useCourseStore = create<CourseStore>((set, get) => ({
     updateCourse: async (id, data) => {
         try {
             const res = await updateCourseAPI(id, data);
-            const updated = res.data.data || res.data;
+            const updated = extractEntity(res) ?? {};
             set({
                 courses: get().courses.map((e) => (e.id === id ? { ...e, ...updated } : e)),
             });

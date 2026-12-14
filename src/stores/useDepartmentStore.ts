@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { createDepartmentAPI, deleteDepartmentAPI, fetchDepartmentAPI, updateDepartmentAPI } from "src/services/api.services";
 import { hubConnection, startConnection } from "src/services/signalr";
 import { PaginationMeta } from "src/types/api";
@@ -27,7 +28,7 @@ export const useDepartmentStore = create<DepartmentStore>((set, get) => {
         const departments = get().departments;
 
         if (action === "create") {
-            set({ departments: [...departments, data] });
+            set({ departments: upsertById(departments, data) });
         }
 
         if (action === "update") {
@@ -71,9 +72,9 @@ export const useDepartmentStore = create<DepartmentStore>((set, get) => {
         addDepartment: async (payload) => {
             try {
                 const res = await createDepartmentAPI(payload);
-                const created = res.data.data || res.data;
+                const created = extractEntity(res);
                 if (created) {
-                    set({ departments: [...get().departments, created] });
+                    set({ departments: upsertById(get().departments, created) });
                 }
                 return created;
             } catch (err: any) {
@@ -85,7 +86,7 @@ export const useDepartmentStore = create<DepartmentStore>((set, get) => {
         updateDepartment: async (id, data) => {
             try {
                 const res = await updateDepartmentAPI(id, data);
-                const updated = res.data.data || res.data;
+                const updated = extractEntity(res) ?? {};
 
                 // Cập nhật trong state
                 set({

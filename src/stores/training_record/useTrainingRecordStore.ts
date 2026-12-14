@@ -1,3 +1,4 @@
+import { extractEntity } from "src/utils/entityResponse";
 import { create } from "zustand";
 import { PaginationMeta } from "src/types/api";
 import { createTrainingRecordAPI, deleteTrainingRecordAPI, fetchTrainingRecordAPI, updateTrainingRecordAPI } from "src/services/api.services";
@@ -88,7 +89,7 @@ export const useTrainingRecordStore = create<TrainingRecordStore>((set, get) => 
     updateRecord: async (id, data) => {
         const res = await updateTrainingRecordAPI(id, data);
 
-        const updated = res.data.data || res.data;
+        const updated = extractEntity(res) ?? {};
 
         set({
             records: get().records.map((r) =>

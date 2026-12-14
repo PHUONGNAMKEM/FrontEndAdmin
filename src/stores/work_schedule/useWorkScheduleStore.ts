@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import { fetchWorkSchedulesAPI, createWorkScheduleAPI, updateWorkScheduleAPI, deleteWorkScheduleAPI, bulkCreateWorkScheduleAPI, bulkDeleteWorkScheduleAPI, } from "src/services/api.services";
 import { PaginationMeta } from "src/types/api";
@@ -34,7 +35,7 @@ export const useWorkScheduleStore = create<WorkScheduleStore>((set, get) => {
         const list = get().schedules;
 
         if (action === "create") {
-            set({ schedules: [...list, data] });
+            set({ schedules: upsertById(list, data) });
         }
         if (action === "update") {
             set({
@@ -70,9 +71,9 @@ export const useWorkScheduleStore = create<WorkScheduleStore>((set, get) => {
         addSchedule: async (payload) => {
             try {
                 const res = await createWorkScheduleAPI(payload);
-                const created = res.data.data || res.data;
+                const created = extractEntity(res);
                 if (created) {
-                    set({ schedules: [...get().schedules, created] });
+                    set({ schedules: upsertById(get().schedules, created) });
                 }
             } catch (error) {
                 throw error;
@@ -85,7 +86,7 @@ export const useWorkScheduleStore = create<WorkScheduleStore>((set, get) => {
                 if (!Array.isArray(res.data)) {
                     throw new Error(res.message || "Lỗi API không xác định");
                 }
-                const updated = res.data?.[0] || res.data;
+                const updated = extractEntity(res) ?? {};
 
                 set({
                     schedules: get().schedules.map((s) =>

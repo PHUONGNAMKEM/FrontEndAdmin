@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 // src/stores/useRoleStore.ts
 import { create } from "zustand";
 import {
@@ -33,7 +34,7 @@ export const useRoleStore = create<RoleStore>((set, get) => {
         const roles = get().roles;
 
         if (action === "create") {
-            set({ roles: [...roles, data] });
+            set({ roles: upsertById(roles, data) });
         }
 
         if (action === "update") {
@@ -75,9 +76,9 @@ export const useRoleStore = create<RoleStore>((set, get) => {
         addRole: async (payload) => {
             try {
                 const res = await createRoleAPI(payload);
-                const created = res.data.data || res.data;
+                const created = extractEntity(res);
                 if (created) {
-                    set({ roles: [...get().roles, created] });
+                    set({ roles: upsertById(get().roles, created) });
                 }
             } catch (err) {
                 console.error("Add role failed:", err);
@@ -88,7 +89,7 @@ export const useRoleStore = create<RoleStore>((set, get) => {
         updateRole: async (id, data) => {
             try {
                 const res = await updateRoleAPI(id, data);
-                const updated = res.data.data || res.data;
+                const updated = extractEntity(res) ?? {};
 
                 set({
                     roles: get().roles.map((r) =>

@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import {
     fetchRewardPenaltiesAPI,
     filterRewardPenaltiesAPI,
@@ -53,8 +54,8 @@ export const useRewardPenaltiesStore = create<RewardPenaltiesStore>((set, get) =
     addRewardPenalty: async (payload) => {
         try {
             const res = await createRewardPenaltiesAPI(payload);
-            const created = res.data.data || res.data;
-            if (created) set({ rewardPenalties: [...get().rewardPenalties, created] });
+            const created = extractEntity(res);
+            if (created) set({ rewardPenalties: upsertById(get().rewardPenalties, created) });
         } catch (err) {
             console.error("Thêm chi tiết thưởng/phạt thất bại:", err);
             throw err;
@@ -64,7 +65,7 @@ export const useRewardPenaltiesStore = create<RewardPenaltiesStore>((set, get) =
     updateRewardPenalty: async (id, data) => {
         try {
             const res = await updateRewardPenaltiesAPI(id, data);
-            const updated = res.data.data || res.data;
+            const updated = extractEntity(res) ?? {};
             set({
                 rewardPenalties: get().rewardPenalties.map((r) =>
                     r.id === id ? { ...r, ...updated } : r

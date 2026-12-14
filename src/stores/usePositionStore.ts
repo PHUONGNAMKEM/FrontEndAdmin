@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { createPositionAPI, deletePositionAPI, fetchPositionAPI, updatePositionAPI } from "src/services/api.services";
 import { hubConnection, startConnection } from "src/services/signalr";
 import { PaginationMeta } from "src/types/api";
@@ -27,7 +28,7 @@ export const usePositionStore = create<PositionStore>((set, get) => {
         const positions = get().positions;
 
         if (action === "create") {
-            set({ positions: [...positions, data] });
+            set({ positions: upsertById(positions, data) });
         }
 
         if (action === "update") {
@@ -71,9 +72,9 @@ export const usePositionStore = create<PositionStore>((set, get) => {
         addPosition: async (payload) => {
             try {
                 const res = await createPositionAPI(payload);
-                const created = res.data.data || res.data;
+                const created = extractEntity(res);
                 if (created) {
-                    set({ positions: [...get().positions, created] });
+                    set({ positions: upsertById(get().positions, created) });
                 }
                 return created;
             } catch (err: any) {
@@ -85,7 +86,7 @@ export const usePositionStore = create<PositionStore>((set, get) => {
         updatePosition: async (id, data) => {
             try {
                 const res = await updatePositionAPI(id, data);
-                const updated = res.data.data || res.data;
+                const updated = extractEntity(res) ?? {};
 
                 // Cập nhật trong state
                 set({

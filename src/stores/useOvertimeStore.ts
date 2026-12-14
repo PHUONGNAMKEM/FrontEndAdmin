@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import {
     fetchOvertimeAPI,
@@ -42,9 +43,9 @@ export const useOvertimeStore = create<OvertimeStore>((set, get) => ({
     addOvertime: async (payload) => {
         try {
             const res = await createOvertimeAPI(payload);
-            const created = res.data.data || res.data;
+            const created = extractEntity(res);
             if (created) {
-                set({ overtimes: [...get().overtimes, created] });
+                set({ overtimes: upsertById(get().overtimes, created) });
             }
         } catch (err) {
             console.error("Thêm OT thất bại:", err);
@@ -55,7 +56,7 @@ export const useOvertimeStore = create<OvertimeStore>((set, get) => ({
     updateOvertime: async (id, data) => {
         try {
             const res = await updateOvertimeAPI(id, data);
-            const updated = res.data.data || res.data;
+            const updated = extractEntity(res) ?? {};
             set({
                 overtimes: get().overtimes.map((e) => (e.id === id ? { ...e, ...updated } : e)),
             });

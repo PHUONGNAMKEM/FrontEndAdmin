@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { createContractAPI, deleteContractAPI, fetchContractAPI, fetchContractExpiresAPI, updateContractAPI } from "src/services/api.services";
 import { PaginationMeta } from "src/types/api";
 import { Contract } from "src/types/contract/Contract";
@@ -60,9 +61,9 @@ export const useContractStore = create<ContractStore>((set, get) => ({
     addContract: async (payload) => {
         try {
             const res = await createContractAPI(payload);
-            const created = res.data.data || res.data;
+            const created = extractEntity(res);
             if (created) {
-                set({ contracts: [...get().contracts, created] });
+                set({ contracts: upsertById(get().contracts, created) });
             }
             return created;
         } catch (err: any) {
@@ -74,7 +75,7 @@ export const useContractStore = create<ContractStore>((set, get) => ({
     updateContract: async (id, data) => {
         try {
             const res = await updateContractAPI(id, data);
-            const updated = res.data.data || res.data;
+            const updated = extractEntity(res) ?? {};
 
             // Cập nhật trong state
             set({

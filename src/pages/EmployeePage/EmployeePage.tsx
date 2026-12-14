@@ -166,6 +166,7 @@ const EmployeePage = () => {
     // Logic editing Employee
     const [isEditing, setIsEditing] = useState(false);
     const [editedEmployee, setEditedEmployee] = useState<Employee | null>(null);
+    const [saving, setSaving] = useState(false); // đang gửi cập nhật -> nút hiện loading, chặn bấm lặp
 
     const handleEditToggle = () => {
         setIsEditing(!isEditing);
@@ -210,13 +211,15 @@ const EmployeePage = () => {
     // Reset form khi click đổi nhân viên
 
     const handleUpdate = async () => {
-        if (!editedEmployee || !selectedEmployee) return;
+        if (!editedEmployee || !selectedEmployee || saving) return;
 
         const formData = new FormData();
+        const oldAvatarUrl = selectedEmployee.avatarUrl;
 
         if (fileList.length > 0) {
             const file = fileList[0].originFileObj as RcFile;
             formData.append("avatarFile", file);
+            // Hiện ngay ảnh vừa chọn trong lúc chờ server
             const previewUrl = URL.createObjectURL(file);
             setSelectedEmployee(prev =>
                 prev ? { ...prev, avatarUrl: previewUrl } : prev
@@ -240,6 +243,7 @@ const EmployeePage = () => {
             return;
         }
 
+        setSaving(true);
         try {
             const updated = await updateEmployee!(selectedEmployee.id!, formData as any);
             message.success("Cập nhật nhân viên thành công!");
@@ -269,10 +273,15 @@ const EmployeePage = () => {
 
             setFileList([]);
             setIsEditing(false);
-            await fetchEmployees!(currentPage, currentSize);
-        } catch (err) {
+            setSaving(false);
+            // Store đã cập nhật từ kết quả API; tải lại danh sách ở nền, không bắt người dùng chờ
+            fetchEmployees!(currentPage, currentSize);
+        } catch (err: any) {
             console.error(err);
-            message.error("Cập nhật thất bại");
+            // Trả lại ảnh cũ nếu cập nhật lỗi
+            setSelectedEmployee(prev => prev ? { ...prev, avatarUrl: oldAvatarUrl } : prev);
+            message.error(err?.message || "Cập nhật thất bại");
+            setSaving(false);
         }
     };
 
@@ -774,6 +783,7 @@ const EmployeePage = () => {
                                                 type="default"
                                                 icon={<Ban size={16} />}
                                                 onClick={handleCancel}
+                                                disabled={saving}
                                             >
                                                 Hủy
                                             </Button>
@@ -782,6 +792,7 @@ const EmployeePage = () => {
                                                 type="primary"
                                                 icon={<Check size={16} />}
                                                 onClick={handleUpdate}
+                                                loading={saving}
                                             >
                                                 Cập nhật
                                             </Button>

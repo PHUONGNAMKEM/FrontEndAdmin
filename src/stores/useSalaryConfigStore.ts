@@ -1,3 +1,4 @@
+import { extractEntity, upsertById } from "src/utils/entityResponse";
 import {
     createSalaryConfigAPI,
     deleteSalaryConfigAPI,
@@ -42,9 +43,9 @@ export const useSalaryConfigStore = create<SalaryConfigStore>((set, get) => ({
     addSalaryConfig: async (payload) => {
         try {
             const res = await createSalaryConfigAPI(payload);
-            const created = res.data.data || res.data;
+            const created = extractEntity(res);
             if (created) {
-                set({ salaryConfigs: [...get().salaryConfigs, created] });
+                set({ salaryConfigs: upsertById(get().salaryConfigs, created) });
             }
         } catch (err) {
             console.error("Thêm cấu hình lương thất bại:", err);
@@ -55,7 +56,7 @@ export const useSalaryConfigStore = create<SalaryConfigStore>((set, get) => ({
     updateSalaryConfig: async (id, data) => {
         try {
             const res = await updateSalaryConfigAPI(id, data);
-            const updated = res.data.data || res.data;
+            const updated = extractEntity(res) ?? {};
             set({
                 salaryConfigs: get().salaryConfigs.map((e) =>
                     e.id === id ? { ...e, ...updated } : e
