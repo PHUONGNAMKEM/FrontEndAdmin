@@ -4,7 +4,7 @@ import * as signalR from "@microsoft/signalr";
 // console.log(">>> Check token SignalR: ", token);
 
 export const hubConnection = new signalR.HubConnectionBuilder()
-    .withUrl("https://hrmadmin.huynhthanhson.io.vn/notificationHubTable", {
+    .withUrl(`${import.meta.env.VITE_BACKEND_URL}/notificationHubTable`, {
         accessTokenFactory: () => {
             const newToken = localStorage.getItem("access_token") || "";
             console.log(">>> SignalR sending token: ", newToken);

@@ -4,7 +4,7 @@ let token = localStorage.getItem("access_token") || "";
 console.log(">>> Check token SignalR: ", token);
 
 export const hubConnection = new signalR.HubConnectionBuilder()
-    .withUrl("https://hrmadmin.huynhthanhson.io.vn/notificationHub", {
+    .withUrl(`${import.meta.env.VITE_BACKEND_URL}/notificationHub`, {
         accessTokenFactory: () => {
             const newToken = localStorage.getItem("access_token") || "";
             console.log(">>> SignalR sending token (hub): ", newToken);

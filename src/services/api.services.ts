@@ -334,17 +334,17 @@ export const deleteOvertimeAPI = (id: string): Promise<ApiResponse> => {
 // Payroll Run
 export const fetchPayrollRunAllAPI = (current: number, pageSize: number, q?: string): Promise<ApiResponse> => {
     const query = q ? `q=${encodeURIComponent(q)}&` : "";
-    const URL_BACKEND = `https://hrmadmin.huynhthanhson.io.vn/api/Payroll/payrollruns?${query}current=${current}&pageSize=${pageSize}&sort=Period%20desc`;
+    const URL_BACKEND = `/api/Payroll/payrollruns?${query}current=${current}&pageSize=${pageSize}&sort=Period%20desc`;
     return axios.get(URL_BACKEND);
 };
 
 export const fetchPayrollRunSalaryAPI = (idPayRollRun: string, current: number, pageSize: number): Promise<ApiResponse> => {
-    const URL_BACKEND = `https://hrmadmin.huynhthanhson.io.vn/api/Salary?q=${idPayRollRun}&current=${current}&pageSize=${pageSize}&sort=PayrollRun.Period%20desc`;
+    const URL_BACKEND = `/api/Salary?q=${idPayRollRun}&current=${current}&pageSize=${pageSize}&sort=PayrollRun.Period%20desc`;
     return axios.get(URL_BACKEND);
 };
 
 export const fetchPayrollRunSalaryDetailAPI = (salaryId: string): Promise<ApiResponse> => {
-    const URL_BACKEND = `https://hrmadmin.huynhthanhson.io.vn/api/Salary/details/${salaryId}`;
+    const URL_BACKEND = `/api/Salary/details/${salaryId}`;
     return axios.get(URL_BACKEND);
 };
 

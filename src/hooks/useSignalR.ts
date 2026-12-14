@@ -50,7 +50,7 @@ export const useSignalR = () => {
         if (!tokenRaw) return;
 
         const conn = new signalR.HubConnectionBuilder()
-            .withUrl("https://hrmadmin.huynhthanhson.io.vn/hubs/auth", {
+            .withUrl(`${import.meta.env.VITE_BACKEND_URL}/hubs/auth`, {
                 accessTokenFactory: () => clean(localStorage.getItem("access_token") || ""),
             })
             .withAutomaticReconnect()
