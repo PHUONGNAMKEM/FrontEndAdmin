@@ -42,13 +42,15 @@ $dark-theme: (
 );
 
 // Bảng màu xanh đen (tông #001529 của antd), khớp với NAVY trong AppProviders.tsx
+// Khung ngoài trong suốt để thấy nền trời sao (gradient ở body trong global.scss
+// + canvas StarfieldBackground.tsx). Bề mặt nội dung (surface) vẫn nền đặc.
 $navy-theme: (
-    background-header: #001529,
-    background-sider: #001529,
-    button-toggle-sider: #001529,
-    background-header-layout: #001529,
-    header-custom: #001529,
-    background-content: #001529,
+    background-header: transparent,
+    background-sider: transparent,
+    button-toggle-sider: transparent,
+    background-header-layout: transparent,
+    header-custom: transparent,
+    background-content: transparent,
     text-color: #ffffff,
     text-gray-color: #ccc,
     text-muted: #9ca3af,

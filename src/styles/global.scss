@@ -9,6 +9,17 @@ body {
     padding: 0;
 }
 
+/* Giao diện Xanh đen: bầu trời đêm (sao vẽ bằng canvas StarfieldBackground.tsx) */
+[data-theme="navy"] body {
+    background-color: #001529;
+    background-image:
+        radial-gradient(ellipse 60% 45% at 18% 12%, rgba(58, 105, 180, 0.22), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 85% 85%, rgba(98, 70, 160, 0.16), transparent 70%),
+        radial-gradient(ellipse 90% 30% at 60% 40%, rgba(120, 150, 220, 0.06), transparent 75%),
+        linear-gradient(180deg, #000a17 0%, #001529 55%, #03203f 100%);
+    background-attachment: fixed;
+}
+
 :root {
     --theme-primary: #fff;
     --theme-secondary: #1677ff;

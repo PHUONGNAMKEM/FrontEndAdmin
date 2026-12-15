@@ -7,6 +7,7 @@ import { createTheme, ThemeProvider as MuiThemeProvider } from "@mui/material/st
 import { useTranslation } from "react-i18next";
 import { useTheme } from "./ThemeContext";
 import type { Theme } from "./ThemeContext";
+import StarfieldBackground from "../theme/StarfieldBackground";
 
 /**
  * Bảng màu tối trung tính kiểu shadcn (neutral), không pha xanh.
@@ -77,6 +78,21 @@ const navyConfig: ThemeConfig = {
         colorBorder: "#2a4562",
         colorBorderSecondary: "#1d3550",
     },
+    // Khung ngoài (layout, sider, menu) trong suốt để thấy nền trời sao
+    // (StarfieldBackground + gradient ở body). Card, bảng, modal vẫn nền đặc.
+    components: {
+        Layout: {
+            bodyBg: "transparent",
+            headerBg: "transparent",
+            siderBg: "transparent",
+            triggerBg: "transparent",
+        },
+        Menu: {
+            darkItemBg: "transparent",
+            darkSubMenuItemBg: "rgba(0, 10, 24, 0.35)",
+            darkPopupBg: "#102a44",
+        },
+    },
 };
 
 const lightConfig: ThemeConfig = { algorithm: antdTheme.defaultAlgorithm };
@@ -127,7 +143,10 @@ export const AppProviders = ({ children }: { children: React.ReactNode }) => {
 
     return (
         <ConfigProvider theme={antdConfig} locale={locale}>
-            <MuiThemeProvider theme={muiTheme}>{children}</MuiThemeProvider>
+            <MuiThemeProvider theme={muiTheme}>
+                <StarfieldBackground />
+                {children}
+            </MuiThemeProvider>
         </ConfigProvider>
     );
 };
