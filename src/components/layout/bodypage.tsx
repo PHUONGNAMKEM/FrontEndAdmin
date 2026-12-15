@@ -36,7 +36,7 @@ import { useHeaderStore } from 'src/stores/useHeaderStore';
 type MenuItem = Required<MenuProps>['items'][number];
 
 const BodyPage = () => {
-    const { theme: appTheme } = useTheme();
+    const { isDark } = useTheme();
     const { t } = useTranslation();
 
     const { Header, Content, Sider } = Layout;
@@ -209,7 +209,7 @@ const BodyPage = () => {
                 {/* có thể gán theme được cho menu -> light/dark */}
                 <Menu
                     defaultSelectedKeys={['goal']}
-                    theme={appTheme}
+                    theme={isDark ? 'dark' : 'light'}
                     mode="inline"
                     items={items}
                     onClick={(info: { key: string }) => {

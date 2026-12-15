@@ -27,19 +27,18 @@ body {
 .dashboard-table-dark .ant-table-container,
 .dashboard-table-dark .ant-table-thead>tr>th,
 .dashboard-table-dark .ant-table-tbody>tr>td {
-    background-color: #0f172a;
-    /* đen xanh kiểu sidebar của em */
-    color: #e5e7eb;
+    background-color: #171717;
+    color: #fafafa;
 }
 
 .dashboard-table-dark .ant-table-thead>tr>th {
-    border-bottom-color: #1f2937;
+    border-bottom-color: #262626;
 }
 
 .dashboard-table-dark .ant-table-tbody>tr>td {
-    border-bottom-color: #1f2937;
+    border-bottom-color: #262626;
 }
 
 .dashboard-table-dark .ant-table-tbody>tr.ant-table-row:hover>td {
-    background-color: #111827;
+    background-color: #1f1f1f;
 }

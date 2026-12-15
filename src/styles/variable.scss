@@ -19,7 +19,30 @@ $light-theme: (
     surface-today: #fffbe6,
 );
 
+// Bảng màu tối trung tính kiểu shadcn (neutral), khớp với DARK trong AppProviders.tsx
 $dark-theme: (
+    background-header: #0a0a0a,
+    background-sider: #0a0a0a,
+    button-toggle-sider: #0a0a0a,
+    background-header-layout: #0a0a0a,
+    header-custom: #0a0a0a,
+    background-content: #0a0a0a,
+    text-color: #fafafa,
+    text-gray-color: #d4d4d4,
+    text-muted: #a1a1a1,
+    border-default: #262626,
+    icon-theme-dark-mode: #fafafa,
+    background-icon-theme-dark-mode: #262626,
+    icon-color: #a1a1a1,
+
+    surface: #171717,
+    surface-muted: #1f1f1f,
+    surface-selected: #262626,
+    surface-today: #2b2611,
+);
+
+// Bảng màu xanh đen (tông #001529 của antd), khớp với NAVY trong AppProviders.tsx
+$navy-theme: (
     background-header: #001529,
     background-sider: #001529,
     button-toggle-sider: #001529,
@@ -48,6 +71,12 @@ $dark-theme: (
 
 [data-theme="dark"] {
     @each $name, $color in $dark-theme {
+        --#{$name}: #{$color};
+    }
+}
+
+[data-theme="navy"] {
+    @each $name, $color in $navy-theme {
         --#{$name}: #{$color};
     }
 }

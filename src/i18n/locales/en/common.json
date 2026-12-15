@@ -1,7 +1,9 @@
 {
   "theme": {
     "dark": "Dark",
-    "light": "Light"
+    "light": "Light",
+    "navy": "Navy",
+    "choose": "Choose theme"
   },
   "language": {
     "switch": "Switch language"

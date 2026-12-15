@@ -1,7 +1,9 @@
 {
   "theme": {
     "dark": "Tối",
-    "light": "Sáng"
+    "light": "Sáng",
+    "navy": "Xanh đen",
+    "choose": "Chọn giao diện"
   },
   "language": {
     "switch": "Đổi ngôn ngữ"

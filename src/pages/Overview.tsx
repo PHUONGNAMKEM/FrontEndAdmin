@@ -96,8 +96,8 @@ const OverviewPage = () => {
                 </Typography>
 
                 <Button
-                    color={theme.theme === "dark" ? "primary" : "default"}
-                    variant={theme.theme === "dark" ? "solid" : "outlined"}
+                    color={theme.isDark ? "primary" : "default"}
+                    variant={theme.isDark ? "solid" : "outlined"}
                     size="large"
                     icon={<IconWrapper Icon={Download} />}
                     onClick={(e) => {

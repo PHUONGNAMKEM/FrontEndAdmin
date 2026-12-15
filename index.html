@@ -8,11 +8,11 @@
     (function () {
       try {
         var t = localStorage.getItem('theme');
-        if (t !== 'light' && t !== 'dark') {
+        if (t !== 'light' && t !== 'dark' && t !== 'navy') {
           t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.setAttribute('data-theme', t);
-        document.documentElement.style.colorScheme = t;
+        document.documentElement.style.colorScheme = t === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('lang', localStorage.getItem('lang') === 'en' ? 'en' : 'vi');
       } catch (e) { }
     })();

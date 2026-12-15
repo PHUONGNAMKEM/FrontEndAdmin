@@ -25,7 +25,7 @@ const Header = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { user, setUser } = useContext(AuthContext);
-    const { theme } = useTheme();
+    const { isDark } = useTheme();
     const { t } = useTranslation();
     const isGuest = !user || user.username === "Guest";
 
@@ -134,7 +134,7 @@ const Header = () => {
                         <Badge count={unreadCount} offset={[10, -2]} color="red">
                             <Link
                                 to="/notification/history"
-                                className={theme === "dark" ? "text-[#ffffffa6]" : "text-[var(--text-color)]"}
+                                className={isDark ? "text-[#ffffffa6]" : "text-[var(--text-color)]"}
                             >
                                 {t("header.notification")}
                             </Link>
@@ -196,7 +196,7 @@ const Header = () => {
                 selectedKeys={[path]}
                 mode="horizontal"
                 items={items}
-                theme={theme}
+                theme={isDark ? "dark" : "light"}
             />
         </div>
     );

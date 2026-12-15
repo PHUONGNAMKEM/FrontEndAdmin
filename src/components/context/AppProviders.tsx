@@ -6,33 +6,101 @@ import enUS from "antd/locale/en_US";
 import { createTheme, ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "./ThemeContext";
+import type { Theme } from "./ThemeContext";
 
 /**
- * Đồng bộ dark/light và ngôn ngữ cho antd + MUI.
- * Màu tối khớp với tông #001529 của sider/header (xem styles/variable.scss).
+ * Bảng màu tối trung tính kiểu shadcn (neutral), không pha xanh.
+ * Giữ khớp với $dark-theme trong styles/variable.scss.
+ */
+const DARK = {
+    background: "#0a0a0a",
+    card: "#171717",
+    popover: "#1c1c1c",
+    muted: "#262626",
+    accent: "#1f1f1f",
+    border: "#262626",
+    input: "#333333",
+    foreground: "#fafafa",
+    mutedForeground: "#a1a1a1",
+};
+
+/** Token antd cho giao diện Tối (đen trung tính) */
+const darkConfig: ThemeConfig = {
+    algorithm: antdTheme.darkAlgorithm,
+    token: {
+        colorBgBase: DARK.background,
+        colorBgLayout: DARK.background,
+        colorBgContainer: DARK.card,
+        colorBgElevated: DARK.popover,
+        colorBorder: DARK.input,
+        colorBorderSecondary: DARK.border,
+        colorText: DARK.foreground,
+        colorTextSecondary: DARK.mutedForeground,
+    },
+    components: {
+        Layout: {
+            bodyBg: DARK.background,
+            headerBg: DARK.background,
+            siderBg: DARK.background,
+            triggerBg: DARK.background,
+        },
+        Menu: {
+            darkItemBg: DARK.background,
+            darkSubMenuItemBg: DARK.background,
+            darkPopupBg: DARK.popover,
+            darkItemColor: DARK.mutedForeground,
+            darkItemHoverBg: DARK.accent,
+            darkItemHoverColor: DARK.foreground,
+            darkItemSelectedBg: DARK.muted,
+            darkItemSelectedColor: DARK.foreground,
+            darkGroupTitleColor: DARK.mutedForeground,
+        },
+    },
+};
+
+/**
+ * Token antd cho giao diện Xanh đen: tông #001529 mặc định của antd
+ * (menu giữ nền xanh đen, mục đang chọn màu xanh dương).
+ * Giữ khớp với $navy-theme trong styles/variable.scss.
+ */
+const NAVY = {
+    background: "#001529",
+    card: "#0b2239",
+};
+const navyConfig: ThemeConfig = {
+    algorithm: antdTheme.darkAlgorithm,
+    token: {
+        colorBgBase: NAVY.background,
+        colorBgLayout: NAVY.background,
+        colorBgContainer: NAVY.card,
+        colorBgElevated: "#102a44",
+        colorBorder: "#2a4562",
+        colorBorderSecondary: "#1d3550",
+    },
+};
+
+const lightConfig: ThemeConfig = { algorithm: antdTheme.defaultAlgorithm };
+
+const ANTD_CONFIG: Record<Theme, ThemeConfig> = {
+    light: lightConfig,
+    dark: darkConfig,
+    navy: navyConfig,
+};
+
+const MUI_BACKGROUND: Partial<Record<Theme, { default: string; paper: string }>> = {
+    dark: { default: DARK.background, paper: DARK.card },
+    navy: { default: NAVY.background, paper: NAVY.card },
+};
+
+/**
+ * Đồng bộ giao diện (sáng / tối / xanh đen) và ngôn ngữ cho antd + MUI.
  */
 export const AppProviders = ({ children }: { children: React.ReactNode }) => {
     const { theme } = useTheme();
     const { i18n } = useTranslation();
-    const isDark = theme === "dark";
+    const isDark = theme !== "light";
     const locale = i18n.language === "en" ? enUS : viVN;
-
-    const antdConfig = useMemo<ThemeConfig>(
-        () => ({
-            algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-            token: isDark
-                ? {
-                    colorBgBase: "#001529",
-                    colorBgLayout: "#001529",
-                    colorBgContainer: "#0b2239",
-                    colorBgElevated: "#102a44",
-                    colorBorder: "#2a4562",
-                    colorBorderSecondary: "#1d3550",
-                }
-                : {},
-        }),
-        [isDark]
-    );
+    const antdConfig = ANTD_CONFIG[theme];
 
     // message.xxx / Modal.confirm / notification (hàm tĩnh) không đọc context,
     // nên cấu hình riêng để chúng cũng theo theme + ngôn ngữ.
@@ -51,10 +119,10 @@ export const AppProviders = ({ children }: { children: React.ReactNode }) => {
             createTheme({
                 palette: {
                     mode: isDark ? "dark" : "light",
-                    ...(isDark ? { background: { default: "#001529", paper: "#0b2239" } } : {}),
+                    ...(MUI_BACKGROUND[theme] ? { background: MUI_BACKGROUND[theme] } : {}),
                 },
             }),
-        [isDark]
+        [theme, isDark]
     );
 
     return (
