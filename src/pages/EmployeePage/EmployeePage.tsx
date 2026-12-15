@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { Table, Space, Tag, Button, Input, Avatar, Card, Descriptions, List, Typography, MenuProps, message, Dropdown, Pagination, DatePicker, Select, Popconfirm, PopconfirmProps, Upload, UploadFile, Modal, Image, notification, } from "antd";
 import {
@@ -17,7 +18,7 @@ import { HeaderOutletContextType } from "src/types/layout/HeaderOutletContextTyp
 import { useEmployeeStore } from "src/stores/useEmployeeStore";
 import { Employee } from "src/types/employee/Employee";
 import dayjs from "dayjs";
-import { render } from "react-dom";
+import type { TFunction } from "i18next";
 const { Title } = Typography;
 import { useSearchParams } from "react-router-dom";
 import EmployeeAdd from "./EmployeeAdd/EmployeeAdd";
@@ -29,14 +30,14 @@ import { usePDFStore } from "src/stores/report/pdf";
 import { useExcelStore } from "src/stores/report/excel";
 
 // ================== CỘT BẢNG NHÂN VIÊN ==================
-const columns = [
+const getColumns = (t: TFunction) => [
     {
-        title: "Mã nhân viên",
+        title: t("employee.code"),
         dataIndex: "code",
         key: "code",
     },
     {
-        title: "Họ và tên",
+        title: t("employee.fullName"),
         dataIndex: "fullName",
         key: "fullName",
         render: (text: string, record: Employee) => (
@@ -47,33 +48,33 @@ const columns = [
         ),
     },
     {
-        title: "Vị trí công việc",
+        title: t("employee.position"),
         dataIndex: "positionName",
         key: "positionName",
     },
     {
-        title: "Đơn vị công tác",
+        title: t("employee.department"),
         dataIndex: "departmentName",
         key: "departmentName",
     },
     {
-        title: "Ngày vào làm",
+        title: t("employee.hireDate"),
         dataIndex: "hireDate",
         key: "hireDate",
         render: (value: string) => value ? dayjs(value).format("DD/MM/YYYY") : "-",
     },
     {
-        title: "Tình trạng",
+        title: t("employee.status"),
         dataIndex: "status",
         key: "status",
-        render: (value: number) => value === 0 ? <Tag color="green">Đang làm việc</Tag> : <Tag color="red">Nghỉ việc</Tag>
+        render: (value: number) => value === 0 ? <Tag color="green">{t("employee.working")}</Tag> : <Tag color="red">{t("employee.resigned")}</Tag>
     },
     {
-        title: "Giới tính",
+        title: t("employee.gender"),
         dataIndex: "gender",
         key: "gender",
         render: (value: number) => {
-            return value === 1 ? 'Nam' : value === 0 ? 'Nữ' : 'Khác'
+            return value === 1 ? t("employee.male") : value === 0 ? t("employee.female") : t("employee.other")
         },
     },
 ];
@@ -82,6 +83,7 @@ const columns = [
 
 
 const EmployeePage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
 
@@ -142,7 +144,7 @@ const EmployeePage = () => {
     useEffect(() => {
         setHeaderContent(
             <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-[var(--text-color)]">Tổng số nhân viên: <span>{meta?.total || 0}</span></h2>
+                <h2 className="text-xl font-bold text-[var(--text-color)]">{t("employee.total")} <span>{meta?.total || 0}</span></h2>
             </div>
         );
 
@@ -239,14 +241,14 @@ const EmployeePage = () => {
         });
 
         if ([...formData.entries()].length === 0) {
-            message.info("Không có thay đổi nào để cập nhật");
+            message.info(t("employee.noChanges"));
             return;
         }
 
         setSaving(true);
         try {
             const updated = await updateEmployee!(selectedEmployee.id!, formData as any);
-            message.success("Cập nhật nhân viên thành công!");
+            message.success(t("employee.updateSuccess"));
 
             console.log(">>> updated:", updated);
 
@@ -280,7 +282,7 @@ const EmployeePage = () => {
             console.error(err);
             // Trả lại ảnh cũ nếu cập nhật lỗi
             setSelectedEmployee(prev => prev ? { ...prev, avatarUrl: oldAvatarUrl } : prev);
-            message.error(err?.message || "Cập nhật thất bại");
+            message.error(err?.message || t("employee.updateFailed"));
             setSaving(false);
         }
     };
@@ -302,14 +304,14 @@ const EmployeePage = () => {
 
         try {
             await deleteEmployee!(selectedEmployee.id);
-            notification.success({ message: "Xóa nhân viên thành công" });
+            notification.success({ message: t("employee.deleteSuccess") });
             setSelectedEmployee(null);
         } catch (err: any) {
             // Lấy message từ Error hoặc từ backend
             const backendMsg =
                 err?.message ||
                 err?.response?.data?.message ||
-                "Không thể xoá nhân viên (có thể đang được tham chiếu ở bảng khác).";
+                t("employee.deleteFailed");
 
             notification.error({ message: backendMsg });
         }
@@ -342,7 +344,7 @@ const EmployeePage = () => {
 
     const items = [
         {
-            label: 'Xuất ra file Excel',
+            label: t("employee.exportExcel"),
             key: '1',
             icon: <IconWrapper Icon={FileDown} />,
             onClick: ({ domEvent }: any) => {
@@ -380,7 +382,7 @@ const EmployeePage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== HEADER TOOLBAR ===== */}
             <div
                 style={{
@@ -392,7 +394,7 @@ const EmployeePage = () => {
             >
                 <div className="flex items-center">
                     <Input
-                        placeholder="Tìm kiếm theo tên, mã, phòng ban..."
+                        placeholder={t("employee.searchPlaceholder")}
                         prefix={<IconWrapper Icon={Search} />}
                         style={{ width: 300 }}
                         value={searchText}
@@ -424,7 +426,7 @@ const EmployeePage = () => {
                     />
 
                     <Button iconPosition="end" type="primary" size={"large"} icon={<IconWrapper Icon={CirclePlus} color="#fff" />} onClick={() => setModalOpen(true)}>
-                        <span className="ml-1.5">Thêm</span>
+                        <span className="ml-1.5">{t("common.add")}</span>
                     </Button>
 
                     <Dropdown menu={{ items }} placement="bottomRight" arrow>
@@ -442,8 +444,8 @@ const EmployeePage = () => {
                 viewMode === "list" ? (
                     <div className="flex">
                         <Table
-                            className={"flex-1 border border-[#eee] rounded-t-lg rounded-b-lg"}
-                            columns={columns}
+                            className={"flex-1 border border-[var(--border-default)] rounded-t-lg rounded-b-lg"}
+                            columns={getColumns(t)}
                             dataSource={employees}
                             pagination={{
                                 current: meta?.current || 1,
@@ -480,7 +482,7 @@ const EmployeePage = () => {
                                             style={{
                                                 cursor: "pointer",
                                                 background:
-                                                    selectedEmployee?.id === item.id ? "#e6f4ff" : "transparent",
+                                                    selectedEmployee?.id === item.id ? "var(--surface-selected)" : "transparent",
                                                 borderRadius: 6,
                                                 padding: 8,
                                             }}
@@ -536,7 +538,7 @@ const EmployeePage = () => {
                                                         >
                                                             {fileList.length >= 1 ? null : (
                                                                 <div>
-                                                                    <span>Thay ảnh</span>
+                                                                    <span>{t("employee.changePhoto")}</span>
                                                                 </div>
                                                             )}
                                                         </Upload>
@@ -581,7 +583,7 @@ const EmployeePage = () => {
 
                                             <Popconfirm
                                                 title="Delete A Employee"
-                                                description="Bạn có chắc chắn muốn xóa nhân viên này?"
+                                                description={t("employee.deleteConfirm")}
                                                 onConfirm={confirmDelete}
                                                 onCancel={cancelDelete}
                                                 okText="Yes"
@@ -591,7 +593,7 @@ const EmployeePage = () => {
                                                     danger
                                                     icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}
                                                 >
-                                                    Xóa
+                                                    {t("common.delete")}
                                                 </Button>
                                             </Popconfirm>
 
@@ -613,10 +615,10 @@ const EmployeePage = () => {
                                         size="middle"
                                         labelStyle={{ fontWeight: 500 }}
                                     >
-                                        <Descriptions.Item label="Mã nhân viên">
+                                        <Descriptions.Item label={t("employee.code")}>
                                             {selectedEmployee.code}
                                         </Descriptions.Item>
-                                        <Descriptions.Item label="Giới tính">
+                                        <Descriptions.Item label={t("employee.gender")}>
                                             {
                                                 isEditing ? (
                                                     <Select
@@ -624,16 +626,16 @@ const EmployeePage = () => {
                                                         onChange={(value) => handleChange("gender", value)}
                                                         style={{ width: "100%" }}
                                                     >
-                                                        <Select.Option value={1}>Nam</Select.Option>
-                                                        <Select.Option value={0}>Nữ</Select.Option>
-                                                        <Select.Option value={2}>Khác</Select.Option>
+                                                        <Select.Option value={1}>{t("employee.male")}</Select.Option>
+                                                        <Select.Option value={0}>{t("employee.female")}</Select.Option>
+                                                        <Select.Option value={2}>{t("employee.other")}</Select.Option>
                                                     </Select>
                                                 ) : (
-                                                    selectedEmployee.gender === 1 ? 'Nam' : selectedEmployee.gender === 0 ? 'Nữ' : 'Khác'
+                                                    selectedEmployee.gender === 1 ? t("employee.male") : selectedEmployee.gender === 0 ? t("employee.female") : t("employee.other")
                                                 )
                                             }
                                         </Descriptions.Item>
-                                        <Descriptions.Item label="Vị trí công việc">
+                                        <Descriptions.Item label={t("employee.position")}>
                                             {isEditing ? (
                                                 // <Input
                                                 //     value={editedEmployee?.positionName}
@@ -642,7 +644,7 @@ const EmployeePage = () => {
                                                 <Select
                                                     className="w-full"
                                                     value={editedEmployee?.positionName}
-                                                    placeholder="Chọn vị trí"
+                                                    placeholder={t("employee.selectPosition")}
                                                     options={positionOptions}
                                                     showSearch // cho phép gõ để lọc
                                                     optionFilterProp="label"
@@ -656,10 +658,10 @@ const EmployeePage = () => {
                                                     }}
                                                 />
                                             ) : (
-                                                selectedEmployee.positionName || "Trống"
+                                                selectedEmployee.positionName || t("employee.empty")
                                             )}
                                         </Descriptions.Item>
-                                        <Descriptions.Item label="Đơn vị công tác">
+                                        <Descriptions.Item label={t("employee.department")}>
                                             {isEditing ? (
                                                 // <Input
                                                 //     value={editedEmployee?.departmentName}
@@ -668,7 +670,7 @@ const EmployeePage = () => {
                                                 <Select
                                                     className="w-full"
                                                     value={editedEmployee?.departmentName}
-                                                    placeholder="Chọn phòng ban"
+                                                    placeholder={t("employee.selectDepartment")}
                                                     options={departmentOptions}
                                                     showSearch // cho phép gõ để lọc
                                                     optionFilterProp="label"
@@ -682,10 +684,10 @@ const EmployeePage = () => {
                                                     }}
                                                 />
                                             ) : (
-                                                selectedEmployee.departmentName || "Chưa được phân công"
+                                                selectedEmployee.departmentName || t("employee.unassigned")
                                             )}
                                         </Descriptions.Item>
-                                        <Descriptions.Item label="Ngày vào làm">
+                                        <Descriptions.Item label={t("employee.hireDate")}>
                                             {isEditing ? (
                                                 <DatePicker
                                                     value={editedEmployee?.hireDate ? dayjs(editedEmployee.hireDate) : dayjs()}
@@ -698,23 +700,23 @@ const EmployeePage = () => {
                                                 selectedEmployee.hireDate ? dayjs(selectedEmployee.hireDate).format("DD/MM/YYYY") : "-"
                                             )}
                                         </Descriptions.Item>
-                                        <Descriptions.Item label="Tình trạng">
+                                        <Descriptions.Item label={t("employee.status")}>
                                             {isEditing ? (
                                                 <Select
                                                     value={editedEmployee?.status}
                                                     onChange={(value) => handleChange("status", value)}
                                                     style={{ width: "100%" }}
                                                 >
-                                                    <Select.Option value={0}>Đang làm việc</Select.Option>
-                                                    <Select.Option value={1}>Nghỉ việc</Select.Option>
+                                                    <Select.Option value={0}>{t("employee.working")}</Select.Option>
+                                                    <Select.Option value={1}>{t("employee.resigned")}</Select.Option>
                                                 </Select>
-                                            ) : (selectedEmployee.status === 0 ? <Tag color="green">Đang làm việc</Tag> : <Tag color="red">Nghỉ việc</Tag>)}
+                                            ) : (selectedEmployee.status === 0 ? <Tag color="green">{t("employee.working")}</Tag> : <Tag color="red">{t("employee.resigned")}</Tag>)}
 
                                         </Descriptions.Item>
                                     </Descriptions>
 
                                     <Title level={5}>
-                                        <p className="mt-4 mb-4">Thông tin cá nhân</p>
+                                        <p className="mt-4 mb-4">{t("employee.personalInfo")}</p>
                                     </Title>
 
                                     <Descriptions
@@ -723,7 +725,7 @@ const EmployeePage = () => {
                                         size="middle"
                                         labelStyle={{ fontWeight: 500 }}
                                     >
-                                        <Descriptions.Item label="Ngày sinh">
+                                        <Descriptions.Item label={t("employee.dob")}>
                                             {isEditing ? (
                                                 <DatePicker
                                                     value={editedEmployee?.dob ? dayjs(editedEmployee?.dob) : null}
@@ -756,7 +758,7 @@ const EmployeePage = () => {
                                                 selectedEmployee.email
                                             )}
                                         </Descriptions.Item>
-                                        <Descriptions.Item label="SĐT">
+                                        <Descriptions.Item label={t("employee.phoneShort")}>
                                             {isEditing ? (
                                                 <Input
                                                     value={editedEmployee?.phone}
@@ -766,7 +768,7 @@ const EmployeePage = () => {
                                                 selectedEmployee.phone || "-"
                                             )}
                                         </Descriptions.Item>
-                                        <Descriptions.Item label="Địa chỉ">
+                                        <Descriptions.Item label={t("employee.address")}>
                                             {isEditing ? (
                                                 <Input.TextArea
                                                     value={editedEmployee?.address}
@@ -785,7 +787,7 @@ const EmployeePage = () => {
                                                 onClick={handleCancel}
                                                 disabled={saving}
                                             >
-                                                Hủy
+                                                {t("common.cancel")}
                                             </Button>
                                             <Button
                                                 className="ml-4"
@@ -794,13 +796,13 @@ const EmployeePage = () => {
                                                 onClick={handleUpdate}
                                                 loading={saving}
                                             >
-                                                Cập nhật
+                                                {t("common.update")}
                                             </Button>
                                         </div>
                                     )}
                                 </>
                             ) : (
-                                <p>Chọn một nhân viên để xem chi tiết hồ sơ.</p>
+                                <p>{t("employee.selectHint")}</p>
                             )}
                         </Card>
                     </div>

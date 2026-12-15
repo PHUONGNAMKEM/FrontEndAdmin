@@ -1,0 +1,16 @@
+{
+  "total": "Tổng số OT:",
+  "hours": "Giờ",
+  "rate": "Hệ số",
+  "updateSuccess": "Cập nhật OT thành công!",
+  "deleteSuccess": "Xóa OT thành công!",
+  "deleteFailed": "Xóa OT thất bại!",
+  "createSuccess": "Thêm OT thành công!",
+  "createFailed": "Thêm OT thất bại!",
+  "searchPlaceholder": "Tìm kiếm OT...",
+  "deleteConfirm": "Xóa OT?",
+  "selectHint": "Chọn một bản ghi OT để xem chi tiết.",
+  "addTitle": "Thêm OT mới",
+  "selectDate": "Chọn ngày",
+  "overtimeHours": "Giờ làm thêm"
+}

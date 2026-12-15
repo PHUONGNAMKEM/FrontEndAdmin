@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { Table, Space, Button, Input, Card, Descriptions, List, Typography, message, Dropdown, Pagination, Popconfirm, Modal, Form, notification, } from "antd";
 import { EllipsisOutlined } from "@ant-design/icons";
@@ -11,6 +12,7 @@ import { SalaryConfig } from "src/types/salary/SalaryConfig";
 const { Title } = Typography;
 
 export const SalaryConfigPage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedItem, setSelectedItem] = useState<SalaryConfig | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -49,12 +51,12 @@ export const SalaryConfigPage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số cấu hình lương: <span>{meta?.total || 0}</span>
+                    {t("salary.config.total")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     const handleEditToggle = () => {
         setIsEditing(!isEditing);
@@ -79,20 +81,20 @@ export const SalaryConfigPage = () => {
         });
 
         if (Object.keys(changedFields).length === 0) {
-            message.info("Không có thay đổi nào để cập nhật.");
+            message.info(t("common.noChanges"));
             return;
         }
 
         try {
             await updateSalaryConfig(selectedItem.id, changedFields);
-            notification.success({ message: "Cập nhật thành công!" });
+            notification.success({ message: t("common.updateSuccess") });
             setSelectedItem((prev) => (prev ? { ...prev, ...changedFields } : prev));
             setIsEditing(false);
             fetchSalaryConfig(currentPage, currentSize);
         } catch (err) {
             notification.error({
-                message: "Cập nhật thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("common.updateFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
@@ -101,13 +103,13 @@ export const SalaryConfigPage = () => {
         if (!selectedItem?.id) return;
         try {
             await deleteSalaryConfig(selectedItem.id);
-            notification.success({ message: "Xóa thành công!" });
+            notification.success({ message: t("common.deleteSuccess") });
             setSelectedItem(null);
             fetchSalaryConfig(currentPage, currentSize);
         } catch (err) {
             notification.error({
-                message: "Xóa thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("common.deleteFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
@@ -116,22 +118,22 @@ export const SalaryConfigPage = () => {
         try {
             const values = await form.validateFields();
             await addSalaryConfig(values);
-            notification.success({ message: "Thêm cấu hình thành công!" });
+            notification.success({ message: t("salary.config.createSuccess") });
             setModalOpen(false);
             form.resetFields();
             fetchSalaryConfig(currentPage, currentSize);
         } catch (err) {
             notification.error({
-                message: "Thêm thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("common.createFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
 
     const columns = [
         { title: "Key", dataIndex: "key", key: "key" },
-        { title: "Giá trị", dataIndex: "value", key: "value" },
-        { title: "Mô tả", dataIndex: "description", key: "description", ellipsis: true },
+        { title: t("common.value"), dataIndex: "value", key: "value" },
+        { title: t("common.description"), dataIndex: "description", key: "description", ellipsis: true },
     ];
 
     const handleSelectItem = (item: SalaryConfig) => {
@@ -150,11 +152,11 @@ export const SalaryConfigPage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== TOOLBAR ===== */}
             <div className="flex justify-between mb-4">
                 <Input
-                    placeholder="Tìm kiếm cấu hình..."
+                    placeholder={t("salary.config.searchPlaceholder")}
                     prefix={<IconWrapper Icon={Search} />}
                     style={{ width: 320 }}
                     value={searchText}
@@ -180,10 +182,10 @@ export const SalaryConfigPage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm cấu hình
+                        {t("salary.config.add")}
                     </Button>
                     <Dropdown
-                        menu={{ items: [{ key: "1", label: "Tùy chọn khác" }] }}
+                        menu={{ items: [{ key: "1", label: t("common.otherOptions") }] }}
                     >
                         <Button size="large" icon={<EllipsisOutlined />} />
                     </Dropdown>
@@ -220,7 +222,7 @@ export const SalaryConfigPage = () => {
                                     onClick={() => handleSelectItem(item)}
                                     style={{
                                         cursor: "pointer",
-                                        background: selectedItem?.id === item.id ? "#e6f4ff" : "transparent",
+                                        background: selectedItem?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
                                     }}
@@ -260,18 +262,18 @@ export const SalaryConfigPage = () => {
                                     <Space>
                                         <Button type="text" icon={<IconWrapper Icon={Edit3} />} onClick={handleEditToggle} />
                                         <Popconfirm
-                                            title="Xóa cấu hình?"
+                                            title={t("salary.config.deleteConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}>
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
 
                                 <Descriptions bordered column={1}>
-                                    <Descriptions.Item label="Giá trị">
+                                    <Descriptions.Item label={t("common.value")}>
                                         {isEditing ? (
                                             <Input
                                                 value={editedItem?.value}
@@ -281,7 +283,7 @@ export const SalaryConfigPage = () => {
                                             selectedItem.value
                                         )}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Mô tả">
+                                    <Descriptions.Item label={t("common.description")}>
                                         {isEditing ? (
                                             <Input.TextArea
                                                 rows={3}
@@ -297,16 +299,16 @@ export const SalaryConfigPage = () => {
                                 {isEditing && (
                                     <div className="flex justify-end mt-4">
                                         <Button type="default" icon={<Ban size={16} />} onClick={handleCancel}>
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
                                         <Button className="ml-4" type="primary" icon={<Check size={16} />} onClick={handleUpdate}>
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn một cấu hình để xem chi tiết.</p>
+                            <p>{t("salary.config.selectHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -314,21 +316,21 @@ export const SalaryConfigPage = () => {
 
             {/* MODAL THÊM MỚI */}
             <Modal
-                title="Thêm cấu hình mới"
+                title={t("salary.config.addTitle")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form form={form} layout="vertical">
-                    <Form.Item label="Key" name="key" rules={[{ required: true, message: "Vui lòng nhập key!" }]}>
+                    <Form.Item label="Key" name="key" rules={[{ required: true, message: t("salary.config.keyRequired") }]}>
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Giá trị" name="value" rules={[{ required: true, message: "Vui lòng nhập giá trị!" }]}>
+                    <Form.Item label={t("common.value")} name="value" rules={[{ required: true, message: t("salary.config.valueRequired") }]}>
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Mô tả" name="description">
+                    <Form.Item label={t("common.description")} name="description">
                         <Input.TextArea rows={3} />
                     </Form.Item>
                 </Form>

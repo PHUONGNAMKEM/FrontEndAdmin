@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import {
     Table, Space, Button, Input, Card, Descriptions, List, Typography, message, Dropdown, Pagination, Popconfirm, Modal, Form,
@@ -15,6 +16,7 @@ import { render } from "react-dom";
 const { Title } = Typography;
 
 export const RewardPenaltyPage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedItem, setSelectedItem] = useState<RewardPenalty | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -44,12 +46,12 @@ export const RewardPenaltyPage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số loại thưởng/phạt: <span>{meta?.total || 0}</span>
+                    {t("rewardPenalty.typesTotal")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     const handleEditToggle = () => {
         setIsEditing(!isEditing);
@@ -75,18 +77,18 @@ export const RewardPenaltyPage = () => {
         });
 
         if (Object.keys(changedFields).length === 0) {
-            message.info("Không có thay đổi nào để cập nhật.");
+            message.info(t("common.noChanges"));
             return;
         }
 
         try {
             await updateRewardPenalty!(selectedItem.id!, changedFields);
-            notification.success({ message: "Cập nhật thành công!" });
+            notification.success({ message: t("common.updateSuccess") });
             setSelectedItem((prev) => (prev ? { ...prev, ...changedFields } : prev));
             setIsEditing(false);
             fetchRewardPenalty(currentPage, currentSize);
         } catch (err) {
-            notification.error({ message: "Cập nhật thất bại!", description: (err as any)?.message });
+            notification.error({ message: t("common.updateFailed"), description: (err as any)?.message });
         }
     };
 
@@ -95,11 +97,11 @@ export const RewardPenaltyPage = () => {
         if (!selectedItem?.id) return;
         try {
             await deleteRewardPenalty!(selectedItem.id);
-            notification.success({ message: "Xóa thành công!" });
+            notification.success({ message: t("common.deleteSuccess") });
             setSelectedItem(null);
             fetchRewardPenalty(currentPage, currentSize);
         } catch (err) {
-            notification.error({ message: "Xóa thất bại!", description: (err as any)?.message });
+            notification.error({ message: t("common.deleteFailed"), description: (err as any)?.message });
         }
     };
 
@@ -111,24 +113,24 @@ export const RewardPenaltyPage = () => {
                 ...values,
                 level: Number(values.level),
             });
-            notification.success({ message: "Thêm mới thành công!" });
+            notification.success({ message: t("common.createSuccess") });
             setModalOpen(false);
             form.resetFields();
             fetchRewardPenalty(currentPage, currentSize);
         } catch (err) {
-            notification.error({ message: "Thêm mới thất bại!", description: (err as any)?.message });
+            notification.error({ message: t("common.createFailedNew"), description: (err as any)?.message });
         }
     };
 
     const columns = [
-        { title: "Tên", dataIndex: "name", key: "name" },
-        { title: "Loại", dataIndex: "type", key: "type", render: (t: string) => t === "reward" ? "Thưởng" : "Phạt" },
-        { title: "Mức", dataIndex: "level", key: "level", render: (l: string) => l === "low" ? "Thấp" : l === "medium" ? "Trung bình" : "Cao" },
+        { title: t("common.name"), dataIndex: "name", key: "name" },
+        { title: t("common.type"), dataIndex: "type", key: "type", render: (v: string) => v === "reward" ? t("rewardPenalty.kind.reward") : t("rewardPenalty.kind.penalty") },
+        { title: t("rewardPenalty.levelShort"), dataIndex: "level", key: "level", render: (l: string) => l === "low" ? t("rewardPenalty.level.low") : l === "medium" ? t("rewardPenalty.level.medium") : t("rewardPenalty.level.high") },
         {
-            title: "Hình thức", dataIndex: "form", key: "form", render: (f: string) =>
-                f === "verbal_warning" ? "Cảnh cáo bằng lời nói" : f === "written_warning" ? "Cảnh cáo bằng văn bản" : f === "fine" ? "Phạt" : f === "suspension" ? "Đình chỉ" : f === "bonus" ? "Thưởng" : "Thăng chức"
+            title: t("rewardPenalty.formLabel"), dataIndex: "form", key: "form", render: (f: string) =>
+                f === "verbal_warning" ? t("rewardPenalty.form.verbal") : f === "written_warning" ? t("rewardPenalty.form.written") : f === "fine" ? t("rewardPenalty.form.fine") : f === "suspension" ? t("rewardPenalty.form.suspension") : f === "bonus" ? t("rewardPenalty.form.bonus") : t("rewardPenalty.form.promotion")
         },
-        { title: "Số tiền", dataIndex: "defaultAmount", key: "defaultAmount" },
+        { title: t("common.amount"), dataIndex: "defaultAmount", key: "defaultAmount" },
     ];
 
     const handleChangeItem = (item: RewardPenalty) => {
@@ -154,12 +156,12 @@ export const RewardPenaltyPage = () => {
     }, [isModalOpen, form]);
 
     const allFormOptions = [
-        { value: "verbal_warning", label: "Cảnh cáo bằng lời nói" },
-        { value: "written_warning", label: "Cảnh cáo bằng văn bản" },
-        { value: "fine", label: "Phạt" },
-        { value: "suspension", label: "Đình chỉ" },
-        { value: "bonus", label: "Thưởng" },
-        { value: "promotion", label: "Thăng chức" },
+        { value: "verbal_warning", label: t("rewardPenalty.form.verbal") },
+        { value: "written_warning", label: t("rewardPenalty.form.written") },
+        { value: "fine", label: t("rewardPenalty.form.fine") },
+        { value: "suspension", label: t("rewardPenalty.form.suspension") },
+        { value: "bonus", label: t("rewardPenalty.form.bonus") },
+        { value: "promotion", label: t("rewardPenalty.form.promotion") },
     ];
 
     const penaltyFormOptions = allFormOptions.slice(0, 4); // 4 cái đầu cho thửn
@@ -173,12 +175,12 @@ export const RewardPenaltyPage = () => {
                 : allFormOptions;    // chưa chọn gì thì show hết
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== TOOLBAR ===== */}
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
                 <div className="flex items-center">
                     <Input
-                        placeholder="Tìm kiếm..."
+                        placeholder={t("common.searchShort")}
                         prefix={<IconWrapper Icon={Search} />}
                         style={{ width: 320, marginRight: "16px" }}
                         value={searchText}
@@ -191,9 +193,9 @@ export const RewardPenaltyPage = () => {
                         style={{ width: 100 }}
                         onChange={(value) => filterRewardPenalty(1, 10, value)}
                         options={[
-                            { value: 0, label: "Thưởng" },
-                            { value: 1, label: "Phạt" },
-                            { value: 2, label: "Tất cả" },
+                            { value: 0, label: t("rewardPenalty.kind.reward") },
+                            { value: 1, label: t("rewardPenalty.kind.penalty") },
+                            { value: 2, label: t("common.all") },
                         ]}
                     />
                 </div>
@@ -216,9 +218,9 @@ export const RewardPenaltyPage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm mới
+                        {t("common.addNew")}
                     </Button>
-                    <Dropdown menu={{ items: [{ key: "1", label: "Tùy chọn 1" }] }}>
+                    <Dropdown menu={{ items: [{ key: "1", label: t("common.option1") }] }}>
                         <Button size="large" icon={<EllipsisOutlined />} />
                     </Dropdown>
                 </Space>
@@ -253,14 +255,14 @@ export const RewardPenaltyPage = () => {
                                     onClick={() => handleChangeItem(item)}
                                     style={{
                                         cursor: "pointer",
-                                        background: selectedItem?.id === item.id ? "#e6f4ff" : "transparent",
+                                        background: selectedItem?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
                                     }}
                                 >
                                     <div>
                                         <div style={{ fontWeight: 600 }}>{item.name}</div>
-                                        <div style={{ fontSize: 12, color: "#888" }}>{item.type === "reward" ? "Thưởng" : "Phạt"}</div>
+                                        <div style={{ fontSize: 12, color: "#888" }}>{item.type === "reward" ? t("rewardPenalty.kind.reward") : t("rewardPenalty.kind.penalty")}</div>
                                     </div>
                                 </List.Item>
                             )}
@@ -280,39 +282,39 @@ export const RewardPenaltyPage = () => {
                                     </Title>
                                     <Space>
                                         <Button type="text" icon={<IconWrapper Icon={Edit3} />} onClick={handleEditToggle} />
-                                        <Popconfirm title="Xóa mục này?" onConfirm={confirmDelete}>
-                                            <Button danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}>Xóa</Button>
+                                        <Popconfirm title={t("rewardPenalty.deleteItemConfirm")} onConfirm={confirmDelete}>
+                                            <Button danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}>{t("common.delete")}</Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
 
                                 <Descriptions bordered column={1}>
-                                    <Descriptions.Item label="Loại">
+                                    <Descriptions.Item label={t("common.type")}>
                                         {isEditing ? (
                                             <Select
                                                 className="w-full"
                                                 value={editedItem?.type}
                                                 onChange={(v) => handleChange("type", v)}
                                                 options={[
-                                                    { value: "reward", label: "Thưởng" },
-                                                    { value: "penalty", label: "Phạt" },
+                                                    { value: "reward", label: t("rewardPenalty.kind.reward") },
+                                                    { value: "penalty", label: t("rewardPenalty.kind.penalty") },
                                                 ]}
                                             />
                                         ) : (
-                                            selectedItem.type === "reward" ? "Thưởng" : "Phạt"
+                                            selectedItem.type === "reward" ? t("rewardPenalty.kind.reward") : t("rewardPenalty.kind.penalty")
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Cấp độ">
+                                    <Descriptions.Item label={t("rewardPenalty.levelLabel")}>
                                         {isEditing ? (
                                             <Select
                                                 className="w-full"
                                                 value={editedItem?.level}
                                                 onChange={(v) => handleChange("level", v)}
                                                 options={[
-                                                    { value: 0, label: "Thấp" },
-                                                    { value: 1, label: "Trung bình" },
-                                                    { value: 2, label: "Cao" },
+                                                    { value: 0, label: t("rewardPenalty.level.low") },
+                                                    { value: 1, label: t("rewardPenalty.level.medium") },
+                                                    { value: 2, label: t("rewardPenalty.level.high") },
                                                 ]}
                                             />
                                         ) : (
@@ -320,36 +322,36 @@ export const RewardPenaltyPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Hình thức">
+                                    <Descriptions.Item label={t("rewardPenalty.formLabel")}>
                                         {isEditing ? (
                                             <>
                                                 {/* <Input value={editedItem?.form} onChange={(e) => handleChange("form", e.target.value)} /> */}
                                                 <Select
                                                     className="w-full"
-                                                    value={editedItem?.form === "verbal_warning" ? "Cảnh cáo bằng lời nói" : editedItem?.form === "written_warning" ? "Cảnh cáo bằng văn bản" : editedItem?.form === "fine" ? "Phạt" : editedItem?.form === "suspension" ? "Đình chỉ" : editedItem?.form === "bonus" ? "Thưởng" : "Thăng chức"}
+                                                    value={editedItem?.form === "verbal_warning" ? t("rewardPenalty.form.verbal") : editedItem?.form === "written_warning" ? t("rewardPenalty.form.written") : editedItem?.form === "fine" ? t("rewardPenalty.form.fine") : editedItem?.form === "suspension" ? t("rewardPenalty.form.suspension") : editedItem?.form === "bonus" ? t("rewardPenalty.form.bonus") : t("rewardPenalty.form.promotion")}
                                                     onChange={(v) => handleChange("form", v)}
                                                     options={[
-                                                        { value: 0, label: "Cảnh cáo bằng lời nói" },
-                                                        { value: 1, label: "Cảnh cáo bằng văn bản" },
-                                                        { value: 2, label: "Phạt" },
-                                                        { value: 3, label: "Đình chỉ" },
-                                                        { value: 4, label: "Thưởng" },
-                                                        { value: 5, label: "Thăng chức" },
+                                                        { value: 0, label: t("rewardPenalty.form.verbal") },
+                                                        { value: 1, label: t("rewardPenalty.form.written") },
+                                                        { value: 2, label: t("rewardPenalty.form.fine") },
+                                                        { value: 3, label: t("rewardPenalty.form.suspension") },
+                                                        { value: 4, label: t("rewardPenalty.form.bonus") },
+                                                        { value: 5, label: t("rewardPenalty.form.promotion") },
                                                     ]}
                                                 />
                                             </>
                                         ) : (
-                                            selectedItem.form ?? selectedItem.form === "verbal_warning" ? "Cảnh cáo bằng lời nói" : selectedItem.form === "written_warning" ? "Cảnh cáo bằng văn bản" : selectedItem.form === "fine" ? "Phạt" : selectedItem.form === "suspension" ? "Đình chỉ" : selectedItem.form === "bonus" ? "Thưởng" : "Thăng chức"
+                                            selectedItem.form ?? selectedItem.form === "verbal_warning" ? t("rewardPenalty.form.verbal") : selectedItem.form === "written_warning" ? t("rewardPenalty.form.written") : selectedItem.form === "fine" ? t("rewardPenalty.form.fine") : selectedItem.form === "suspension" ? t("rewardPenalty.form.suspension") : selectedItem.form === "bonus" ? t("rewardPenalty.form.bonus") : t("rewardPenalty.form.promotion")
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Số tiền mặc định">
+                                    <Descriptions.Item label={t("rewardPenalty.defaultAmount")}>
                                         {isEditing ? (
                                             <>
                                                 {/* <Input type="number" value={editedItem?.defaultAmount} onChange={(e) => handleChange("defaultAmount", Number(e.target.value))} /> */}
                                                 <Select
                                                     className="w-full"
-                                                    placeholder="Chọn mức lương cơ bản"
+                                                    placeholder={t("rewardPenalty.selectAmount")}
                                                     options={[1000000, 5000000, 10000000, 15000000, 20000000, 25000000, 30000000].map((num) => ({
                                                         value: num,
                                                         label: `${num.toLocaleString("vi-VN")} đ`,
@@ -368,7 +370,7 @@ export const RewardPenaltyPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Mô tả">
+                                    <Descriptions.Item label={t("common.description")}>
                                         {isEditing ? (
                                             <Input.TextArea rows={3} value={editedItem?.description} onChange={(e) => handleChange("description", e.target.value)} />
                                         ) : (
@@ -379,13 +381,13 @@ export const RewardPenaltyPage = () => {
 
                                 {isEditing && (
                                     <div className="flex justify-end mt-4">
-                                        <Button type="default" icon={<Ban size={16} />} onClick={handleCancel}>Hủy</Button>
-                                        <Button className="ml-4" type="primary" icon={<Check size={16} />} onClick={handleUpdate}>Cập nhật</Button>
+                                        <Button type="default" icon={<Ban size={16} />} onClick={handleCancel}>{t("common.cancel")}</Button>
+                                        <Button className="ml-4" type="primary" icon={<Check size={16} />} onClick={handleUpdate}>{t("common.update")}</Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn một mục để xem chi tiết.</p>
+                            <p>{t("rewardPenalty.selectHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -393,23 +395,23 @@ export const RewardPenaltyPage = () => {
 
             {/* MODAL THÊM MỚI */}
             <Modal
-                title="Thêm thưởng/phạt mới"
+                title={t("rewardPenalty.addTypeTitle")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form form={form} layout="vertical">
-                    <Form.Item label="Tên" name="name" rules={[{ required: true, message: "Vui lòng nhập tên!" }]}>
+                    <Form.Item label={t("common.name")} name="name" rules={[{ required: true, message: t("common.nameRequired") }]}>
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Loại" name="type" rules={[{ required: true, message: "Vui lòng chọn loại thưởng/phạt!" }]}>
+                    <Form.Item label={t("common.type")} name="type" rules={[{ required: true, message: t("rewardPenalty.typeRequired") }]}>
                         <Select
                             allowClear
                             options={[
-                                { value: 0, label: "Thưởng" },
-                                { value: 1, label: "Phạt" },
+                                { value: 0, label: t("rewardPenalty.kind.reward") },
+                                { value: 1, label: t("rewardPenalty.kind.penalty") },
                             ]}
                             onChange={(value) => {
                                 setModalType(value);
@@ -417,17 +419,17 @@ export const RewardPenaltyPage = () => {
                             }}
                         />
                     </Form.Item>
-                    <Form.Item label="Cấp độ" name="level" rules={[{ required: true }]}>
+                    <Form.Item label={t("rewardPenalty.levelLabel")} name="level" rules={[{ required: true }]}>
                         <Select
                             allowClear
                             options={[
-                                { value: 0, label: "Thấp" },
-                                { value: 1, label: "Trung bình" },
-                                { value: 2, label: "Cao" },
+                                { value: 0, label: t("rewardPenalty.level.low") },
+                                { value: 1, label: t("rewardPenalty.level.medium") },
+                                { value: 2, label: t("rewardPenalty.level.high") },
                             ]}
                         />
                     </Form.Item>
-                    <Form.Item label="Hình thức" name="form">
+                    <Form.Item label={t("rewardPenalty.formLabel")} name="form">
                         {/* <Input /> */}
                         <Select
                             allowClear
@@ -435,12 +437,12 @@ export const RewardPenaltyPage = () => {
                             options={formOptions}
                         />
                     </Form.Item>
-                    <Form.Item label="Số tiền mặc định" name="defaultAmount">
+                    <Form.Item label={t("rewardPenalty.defaultAmount")} name="defaultAmount">
                         {/* <Input type="number" /> */}
                         <Select
                             allowClear
                             className="w-full"
-                            placeholder="Chọn mức lương cơ bản"
+                            placeholder={t("rewardPenalty.selectAmount")}
                             options={[1000000, 5000000, 10000000, 15000000, 20000000, 25000000, 30000000].map((num) => ({
                                 value: num,
                                 label: `${num.toLocaleString("vi-VN")} đ`,
@@ -452,7 +454,7 @@ export const RewardPenaltyPage = () => {
                             }
                         />
                     </Form.Item>
-                    <Form.Item label="Mô tả" name="description">
+                    <Form.Item label={t("common.description")} name="description">
                         <Input.TextArea rows={3} />
                     </Form.Item>
                 </Form>

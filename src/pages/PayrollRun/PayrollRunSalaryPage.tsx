@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect } from "react";
 import { Table, Card, Typography, Tag, Button, Space, Spin, Alert } from "antd";
 import { useSearchParams, useNavigate, useParams } from "react-router-dom";
@@ -12,6 +13,7 @@ import { usePDFStore } from "src/stores/report/pdf";
 const { Title } = Typography;
 
 export const PayrollRunSalaryPage = () => {
+    const { t } = useTranslation();
     const { salaries, meta, loading, error, fetchPayrollRunSalary } =
         usePayrollRunSalaryStore();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -35,15 +37,15 @@ export const PayrollRunSalaryPage = () => {
                     icon={<IconWrapper Icon={StepBack} className="!mt-2.5" />}
                     onClick={() => navigate(-1)}
                 >
-                    Trở về
+                    {t("common.goBack")}
                 </Button>
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Chi tiết kỳ lương ({meta?.total || 0} nhân viên)
+                    {t("payroll.periodDetailCount", { count: meta?.total || 0 })}
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     const handlePageChange = (current: number, pageSize: number) => {
         setSearchParams({ current: current.toString(), pageSize: pageSize.toString() });
@@ -53,21 +55,21 @@ export const PayrollRunSalaryPage = () => {
 
     const columns = [
         {
-            title: "Tên nhân viên",
+            title: t("contract.employeeName"),
             dataIndex: "employeeName",
             key: "employeeName",
             width: 200,
         },
-        { title: "Kỳ lương", dataIndex: "period", key: "period", width: 120 },
+        { title: t("payroll.period"), dataIndex: "period", key: "period", width: 120 },
         {
-            title: "Tổng thu nhập (Gross)",
+            title: t("payroll.gross"),
             dataIndex: "gross",
             key: "gross",
             render: (v: number) => `${v.toLocaleString("vi-VN")} ₫`,
             align: "right" as const,
         },
         {
-            title: "Thực nhận (Net)",
+            title: t("payroll.net"),
             dataIndex: "net",
             key: "net",
             render: (v: number) => (
@@ -78,13 +80,13 @@ export const PayrollRunSalaryPage = () => {
             align: "right" as const,
         },
         {
-            title: "Chi tiết",
+            title: t("common.detail"),
             dataIndex: "details",
             key: "details",
             render: (text: string) => <span style={{ whiteSpace: "pre-line" }}>{text}</span>,
         },
         {
-            title: "Tải PDF",
+            title: t("payroll.downloadPdf"),
             key: "download",
             width: 120,
             render: (_: any, record: any) => (
@@ -102,13 +104,13 @@ export const PayrollRunSalaryPage = () => {
 
     return (
         <Space direction="vertical" style={{ width: "100%" }}>
-            <Title level={4}>Danh sách lương chi tiết đã chốt tháng {salaries.length > 0 && salaries[0].period ? `tháng ${dayjs(salaries[0].period).format("MM-YYYY")}` : ""}</Title>
+            <Title level={4}>{t("payroll.closedListTitle", { period: salaries.length > 0 && salaries[0].period ? dayjs(salaries[0].period).format("MM-YYYY") : "" })}</Title>
 
-            {loading && <Spin tip="Đang tải dữ liệu..." />}
+            {loading && <Spin tip={t("common.loadingData")} />}
 
             {error && (
                 <Alert
-                    message="Lỗi tải dữ liệu"
+                    message={t("common.loadError")}
                     description={error}
                     type="error"
                     showIcon

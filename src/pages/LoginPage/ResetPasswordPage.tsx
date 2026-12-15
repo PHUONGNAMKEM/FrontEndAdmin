@@ -1,5 +1,6 @@
 import { Button, Form, FormProps, Input, notification } from "antd";
 import { useForgotPasswordStore } from "src/stores/auth/useForgotPasswordStore";
+import { useTranslation } from "react-i18next";
 
 type FieldType = {
     email?: string;
@@ -7,6 +8,7 @@ type FieldType = {
 
 export const ResetPasswordPage = () => {
     const [form] = Form.useForm<FieldType>();
+    const { t } = useTranslation();
     const { forgotPassword, loading } = useForgotPasswordStore();
 
     const onFinish: FormProps<FieldType>["onFinish"] = async (values) => {
@@ -15,14 +17,14 @@ export const ResetPasswordPage = () => {
         try {
             await forgotPassword({ email: values.email });
             notification.success({
-                message: "Gửi email reset thành công",
-                description: "Vui lòng kiểm tra hộp thư của bạn.",
+                message: t("resetPassword.success"),
+                description: t("resetPassword.successDesc"),
             });
             form.resetFields();
         } catch {
             notification.error({
-                message: "Gửi email reset thất bại",
-                description: "Vui lòng kiểm tra lại email hoặc thử lại sau.",
+                message: t("resetPassword.failed"),
+                description: t("resetPassword.failedDesc"),
             });
         }
     };
@@ -33,7 +35,7 @@ export const ResetPasswordPage = () => {
 
     return (
         <>
-            <p className="mb-6 text-3xl">Nhập email để nhận link reset mật khẩu</p>
+            <p className="mb-6 text-3xl">{t("resetPassword.title")}</p>
 
             <Form
                 form={form}
@@ -49,8 +51,8 @@ export const ResetPasswordPage = () => {
                     label="Email"
                     name="email"
                     rules={[
-                        { required: true, message: "Vui lòng nhập email!" },
-                        { type: "email", message: "Email không hợp lệ!" },
+                        { required: true, message: t("resetPassword.emailRequired") },
+                        { type: "email", message: t("resetPassword.emailInvalid") },
                     ]}
                 >
                     <Input placeholder="user@example.com" />
@@ -58,7 +60,7 @@ export const ResetPasswordPage = () => {
 
                 <Form.Item label={null} wrapperCol={{ offset: 8, span: 16 }}>
                     <Button type="primary" htmlType="submit" loading={loading}>
-                        Gửi
+                        {t("resetPassword.submit")}
                     </Button>
                 </Form.Item>
             </Form>

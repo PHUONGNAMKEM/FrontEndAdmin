@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { create } from "zustand";
 import { fetchSalaryAllAPI, fetchSalaryDetailAPI, finalBatchSalaryAPI } from "src/services/api.services";
 import { SalaryRecord } from "src/types/salary/SalaryRecord";
@@ -44,11 +45,11 @@ export const useSalaryTableStore = create<SalaryTableStore>((set, get) => ({
             console.log("Fetched salary records:", salaryRecords);
 
             if (salaryRecords.length === 0) {
-                message.warning("Không có dữ liệu bảng lương ngày cho tháng này.");
+                message.warning(i18n.t("common.noDailySalary"));
             }
         } catch (error: any) {
             console.error("Fetch salary all failed:", error);
-            message.error(error?.message ?? "Lỗi không xác định");
+            message.error(error?.message ?? i18n.t("common.unknownError"));
             throw error;
         }
     },
@@ -81,7 +82,7 @@ export const useSalaryTableStore = create<SalaryTableStore>((set, get) => ({
         try {
             const res = await finalBatchSalaryAPI(month);
             if (!res?.success) {
-                throw new Error(res?.message || "API trả về lỗi.");
+                throw new Error(res?.message || i18n.t("common.unknownError"));
             }
 
             return res.data;

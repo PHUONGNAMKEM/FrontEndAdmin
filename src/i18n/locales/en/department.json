@@ -1,0 +1,22 @@
+{
+  "total": "Total departments:",
+  "updateSuccess": "Department updated successfully!",
+  "updateFailed": "Failed to update department!",
+  "deleteSuccess": "Department deleted successfully!",
+  "deleteFailed": "Failed to delete department!",
+  "createSuccess": "Department added successfully!",
+  "createFailed": "Failed to add department!",
+  "name": "Department name",
+  "manager": "Manager",
+  "searchPlaceholder": "Search departments...",
+  "add": "Add department",
+  "deleteTitle": "Delete department",
+  "deleteConfirm": "Are you sure you want to delete this department?",
+  "selectManager": "Select manager",
+  "exportAttendance": "Export today's attendance to Excel",
+  "exportRewardPenalty": "Export today's rewards / penalties to Excel",
+  "selectHint": "Select a department to view details.",
+  "addTitle": "Add new department",
+  "employeesCount_one": "{{count}} employee",
+  "employeesCount_other": "{{count}} employees"
+}

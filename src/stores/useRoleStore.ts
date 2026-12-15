@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { extractEntity, upsertById } from "src/utils/entityResponse";
 // src/stores/useRoleStore.ts
 import { create } from "zustand";
@@ -112,7 +113,7 @@ export const useRoleStore = create<RoleStore>((set, get) => {
                     });
                 }
                 else {
-                    const message = res.data?.message || res.message || "Xóa vai trò thất bại";
+                    const message = res.data?.message || res.message || i18n.t("common.deleteFailed");
                     throw new Error(message);
                 }
             } catch (err) {

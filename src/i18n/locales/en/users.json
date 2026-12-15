@@ -1,0 +1,12 @@
+{
+  "total": "Total accounts:",
+  "createSuccess": "Account added successfully!",
+  "searchPlaceholder": "Search by name or email...",
+  "filterRole": "Filter by role",
+  "deleteTitle": "Delete account?",
+  "deleteConfirm": "Are you sure you want to delete this account?",
+  "employeeEmail": "Employee email",
+  "lastLogin": "Last login",
+  "never": "Never",
+  "selectHint": "Select an account to view details."
+}

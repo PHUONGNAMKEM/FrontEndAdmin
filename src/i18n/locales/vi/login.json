@@ -1,0 +1,15 @@
+{
+  "success": "Đăng nhập thành công",
+  "error": "Đăng nhập thất bại",
+  "unknownError": "Lỗi không xác định",
+  "title": "Xin chào, mừng bạn quay lại",
+  "subtitle": "Chào mừng bạn quay lại không gian làm việc của mình!",
+  "username": "Tên đăng nhập",
+  "usernameRequired": "Vui lòng nhập tên đăng nhập!",
+  "password": "Mật khẩu",
+  "passwordRequired": "Vui lòng nhập mật khẩu!",
+  "submit": "Đăng nhập",
+  "goHome": "Về trang chủ",
+  "forgot": "Quên mật khẩu?",
+  "resetHere": "Đặt lại mật khẩu tại đây"
+}

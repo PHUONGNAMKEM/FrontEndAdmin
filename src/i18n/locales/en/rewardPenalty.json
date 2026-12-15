@@ -1,0 +1,49 @@
+{
+  "kind": {
+    "reward": "Reward",
+    "penalty": "Penalty"
+  },
+  "level": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "form": {
+    "verbal": "Verbal warning",
+    "written": "Written warning",
+    "fine": "Fine",
+    "suspension": "Suspension",
+    "bonus": "Bonus",
+    "promotion": "Promotion"
+  },
+  "typesTotal": "Total reward/penalty types:",
+  "levelShort": "Level",
+  "formLabel": "Form",
+  "deleteItemConfirm": "Delete this item?",
+  "levelLabel": "Level",
+  "defaultAmount": "Default amount",
+  "selectAmount": "Select amount",
+  "selectHint": "Select an item to view details.",
+  "addTypeTitle": "Add new reward/penalty type",
+  "typeRequired": "Please select reward/penalty type!",
+  "total": "Total rewards/penalties:",
+  "exportThisMonth": "Export Excel (this month)",
+  "exportAttendance": "Export attendance Excel",
+  "exportRewardPenalty": "Export rewards / penalties Excel",
+  "deleteShort": "Delete?",
+  "decidedAt": "Decision date",
+  "reason": "Reason",
+  "selectRecordHint": "Select a record to view details.",
+  "addTitle": "Add reward/penalty",
+  "employeeRequired": "Please select an employee",
+  "typeLabel": "Reward/penalty type",
+  "typeRequiredShort": "Please select a type",
+  "selectType": "Select reward/penalty type",
+  "customAmount": "Custom amount",
+  "selectAmountShort": "Select amount",
+  "dateRequired": "Please select a date",
+  "decidedBy": "Decided by",
+  "decidedByRequired": "Please select who decided",
+  "selectDecidedBy": "Select decision maker",
+  "positionPrefix": "Position:"
+}

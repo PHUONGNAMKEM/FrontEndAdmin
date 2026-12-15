@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 // src/pages/SalaryDailyPage.tsx
 import React, { useEffect, useMemo } from "react";
 import { Table, Tag, Card, Space, Button, Typography, message } from "antd";
@@ -9,23 +10,24 @@ import type { SalaryDaily } from "src/types/salary/SalaryDaily";
 import { HeaderOutletContextType } from "src/types/layout/HeaderOutletContextType";
 import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
 import { AlignJustify } from "lucide-react";
+import type { TFunction } from "i18next";
 
 const { Title } = Typography;
 
-const statusTag = (s: SalaryDaily["trangThai"]) => {
+const statusTag = (s: SalaryDaily["trangThai"], t: TFunction) => {
     switch (s) {
         case "present":
-            return <Tag color="green">Đi làm</Tag>;
+            return <Tag color="green">{t("salary.daily.present")}</Tag>;
         case "absent":
-            return <Tag color="red">Vắng</Tag>;
+            return <Tag color="red">{t("salary.table.absent")}</Tag>;
         case "late":
-            return <Tag color="orange">Đi muộn</Tag>;
+            return <Tag color="orange">{t("salary.table.late")}</Tag>;
         case "leave":
-            return <Tag color="blue">Nghỉ phép</Tag>;
+            return <Tag color="blue">{t("salary.daily.leave")}</Tag>;
         case "ot":
             return <Tag color="purple">OT</Tag>;
         case "completed":
-            return <Tag color="geekblue">Hoàn tất</Tag>;
+            return <Tag color="geekblue">{t("salary.daily.done")}</Tag>;
         case null:
         case undefined:
             return <Tag>—</Tag>;
@@ -36,6 +38,7 @@ const statusTag = (s: SalaryDaily["trangThai"]) => {
 };
 
 export const SalaryDailyPage: React.FC = () => {
+    const { t } = useTranslation();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const employeeId = searchParams.get("employeeId") ?? "";
@@ -46,7 +49,7 @@ export const SalaryDailyPage: React.FC = () => {
 
     useEffect(() => {
         if (!employeeId) {
-            message.error("Thiếu employeeId");
+            message.error(t("salary.daily.missingEmployee"));
             return;
         }
         fetchDaily(employeeId, month);
@@ -57,82 +60,82 @@ export const SalaryDailyPage: React.FC = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Chi tiết lương theo ngày • {month} • {employeeId}
+                    {t("salary.daily.title")} • {month} • {employeeId}
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, employeeId, month]);
+    }, [setHeaderContent, employeeId, month, t]);
 
     const columns: ColumnsType<SalaryDaily> = [
         {
-            title: "Ngày",
+            title: t("salary.daily.date"),
             dataIndex: "ngay",
             key: "ngay",
             render: (v: string) => dayjs(v).format("DD/MM/YYYY"),
             fixed: "left",
         },
         {
-            title: "Trạng thái",
+            title: t("common.status"),
             dataIndex: "trangThai",
             key: "trangThai",
-            render: statusTag,
+            render: (s: SalaryDaily["trangThai"]) => statusTag(s, t),
         },
         {
-            title: "Số công",
+            title: t("salary.daily.workUnits"),
             dataIndex: "soCong",
             key: "soCong",
             align: "right",
         },
         {
-            title: "Phụ cấp",
+            title: t("salary.daily.allowance"),
             dataIndex: "phuCap",
             key: "phuCap",
             align: "right",
             render: (v: number) => v.toLocaleString("vi-VN") + " đ",
         },
         {
-            title: "Thưởng",
+            title: t("salary.table.bonus"),
             dataIndex: "thuong",
             key: "thuong",
             align: "right",
             render: (v: number) => v.toLocaleString("vi-VN") + " đ",
         },
         {
-            title: "Giờ OT duyệt",
+            title: t("salary.daily.otApproved"),
             dataIndex: "gioOtDuocDuyet",
             key: "gioOtDuocDuyet",
             align: "right",
         },
         {
-            title: "Giờ OT thực tế",
+            title: t("salary.daily.otActual"),
             dataIndex: "gioOtThucTe",
             key: "gioOtThucTe",
             align: "right",
         },
         {
-            title: "Lương OT",
+            title: t("salary.table.otPay"),
             dataIndex: "luongOt",
             key: "luongOt",
             align: "right",
             render: (v: number) => v.toLocaleString("vi-VN") + " đ",
         },
         {
-            title: "Phạt",
+            title: t("salary.table.penalty"),
             dataIndex: "phat",
             key: "phat",
             align: "right",
             render: (v: number) => v.toLocaleString("vi-VN") + " đ",
         },
         {
-            title: "Lương ngày",
+            title: t("salary.daily.dailyPay"),
             dataIndex: "luongNgay",
             key: "luongNgay",
             align: "right",
             render: (v: number) => v.toLocaleString("vi-VN") + " đ",
         },
         {
-            title: "Ghi chú",
+            title: t("common.note"),
             dataIndex: "ghiChu",
             key: "ghiChu",
             width: 260,
@@ -159,7 +162,7 @@ export const SalaryDailyPage: React.FC = () => {
         <Card style={{ borderRadius: 8 }}>
             <Space className="mb-3">
                 <Button onClick={() => navigate(-1)} icon={<IconWrapper Icon={AlignJustify} />}>
-                    Quay lại
+                    {t("common.back")}
                 </Button>
             </Space>
 
@@ -174,7 +177,7 @@ export const SalaryDailyPage: React.FC = () => {
                     <Table.Summary fixed>
                         <Table.Summary.Row>
                             <Table.Summary.Cell index={0} colSpan={2}>
-                                <b>Tổng</b>
+                                <b>{t("common.total")}</b>
                             </Table.Summary.Cell>
                             <Table.Summary.Cell index={2} align="right">
                                 <b>{totals.soCong}</b>
@@ -205,7 +208,7 @@ export const SalaryDailyPage: React.FC = () => {
                     </Table.Summary>
                 )}
                 locale={{
-                    emptyText: error ? `Lỗi: ${error}` : "Không có dữ liệu",
+                    emptyText: error ? t("common.errorPrefix", { error }) : t("common.noData"),
                 }}
             />
         </Card>

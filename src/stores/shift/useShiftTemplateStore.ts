@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import { fetchShiftTemplatesAPI, createShiftTemplateAPI, updateShiftTemplateAPI, deleteShiftTemplateAPI } from "src/services/api.services";
@@ -104,7 +105,7 @@ export const useShiftTemplateStore = create<ShiftTemplateStore>((set, get) => {
                     });
                 }
                 else {
-                    const message = res.data?.message || res.message || "Xóa khóa học thất bại";
+                    const message = res.data?.message || res.message || i18n.t("common.deleteFailed");
                     throw new Error(message);
                 }
             } catch (error) {

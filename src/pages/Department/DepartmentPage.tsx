@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import {
     Table, Space, Button, Input, Card, Descriptions, List, Typography, message, Dropdown, Pagination, Popconfirm, Modal, Form,
@@ -25,6 +26,7 @@ import dayjs from "dayjs";
 const { Title } = Typography;
 
 export const DepartmentPage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedDept, setSelectedDept] = useState<Department | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -77,12 +79,12 @@ export const DepartmentPage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số phòng ban: <span>{meta?.total || 0}</span>
+                    {t("department.total")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     // Toggle edit cho Update phòng ban
     const handleEditToggle = () => {
@@ -110,13 +112,13 @@ export const DepartmentPage = () => {
         });
 
         if (Object.keys(changedFields).length === 0) {
-            message.info("Không có thay đổi nào để cập nhật.");
+            message.info(t("common.noChanges"));
             return;
         }
 
         try {
             await updateDepartment!(selectedDept.id!, changedFields);
-            notification.success({ message: "Cập nhật phòng ban thành công!" });
+            notification.success({ message: t("department.updateSuccess") });
 
             // Cập nhật hiển thị
             setSelectedDept((prev) => (prev ? { ...prev, ...changedFields } : prev));
@@ -125,8 +127,8 @@ export const DepartmentPage = () => {
         } catch (err) {
             console.error("Update department failed:", err);
             notification.error({
-                message: "Cập nhật phòng ban thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại",
+                message: t("department.updateFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
@@ -136,14 +138,14 @@ export const DepartmentPage = () => {
         if (!selectedDept?.id) return;
         try {
             await deleteDepartment!(selectedDept.id);
-            notification.success({ message: "Xóa phòng ban thành công!" });
+            notification.success({ message: t("department.deleteSuccess") });
             setSelectedDept(null);
             fetchDepartment(currentPage, currentSize);
         } catch (err) {
             console.error("Delete department failed:", err);
             notification.error({
-                message: "Xóa phòng ban thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("department.deleteFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
@@ -153,38 +155,38 @@ export const DepartmentPage = () => {
         try {
             const values = await form.validateFields();
             await addDepartment!(values);
-            notification.success({ message: "Thêm phòng ban thành công!" });
+            notification.success({ message: t("department.createSuccess") });
 
             setModalOpen(false);
             form.resetFields();
             fetchDepartment(currentPage, currentSize);
         } catch (err) {
             notification.error({
-                message: "Thêm phòng ban thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("department.createFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
 
     const columns = [
         {
-            title: "Tên phòng ban",
+            title: t("department.name"),
             dataIndex: "name",
             key: "name",
         },
         {
-            title: "Mô tả",
+            title: t("common.description"),
             dataIndex: "description",
             key: "description",
             ellipsis: true,
         },
         {
-            title: "Số lượng nhân viên",
+            title: t("common.employeeCount"),
             dataIndex: "employeesCount",
             key: "employeesCount",
         },
         {
-            title: "Trưởng phòng",
+            title: t("department.manager"),
             dataIndex: "managerName",
             key: "managerName",
             render: (text: string) => text || "—",
@@ -231,7 +233,7 @@ export const DepartmentPage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== HEADER TOOLBAR ===== */}
             <div
                 style={{
@@ -243,7 +245,7 @@ export const DepartmentPage = () => {
             >
                 <div className="flex items-center">
                     <Input
-                        placeholder="Tìm kiếm phòng ban..."
+                        placeholder={t("department.searchPlaceholder")}
                         prefix={<IconWrapper Icon={Search} />}
                         style={{ width: 320 }}
                         value={searchText}
@@ -271,13 +273,13 @@ export const DepartmentPage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm phòng ban
+                        {t("department.add")}
                     </Button>
                     <Dropdown
                         menu={{
                             items: [
-                                { key: "1", label: "Tùy chọn 1" },
-                                { key: "2", label: "Tùy chọn 2" },
+                                { key: "1", label: t("common.option1") },
+                                { key: "2", label: t("common.option2") },
                             ],
                         }}
                     >
@@ -323,7 +325,7 @@ export const DepartmentPage = () => {
                                             cursor: "pointer",
                                             background:
                                                 selectedDept?.id === item.id
-                                                    ? "#e6f4ff"
+                                                    ? "var(--surface-selected)"
                                                     : "transparent",
                                             borderRadius: 6,
                                             padding: 8,
@@ -339,7 +341,7 @@ export const DepartmentPage = () => {
                                                     color: "#888",
                                                 }}
                                             >
-                                                {item.employeesCount} nhân viên
+                                                {t("department.employeesCount", { count: item.employeesCount })}
                                             </div>
                                         </div>
                                     </List.Item>
@@ -384,22 +386,22 @@ export const DepartmentPage = () => {
                                             onClick={handleEditToggle}
                                         />
                                         <Popconfirm
-                                            title="Xóa phòng ban"
-                                            description="Bạn chắc chắn muốn xóa phòng ban này?"
+                                            title={t("department.deleteTitle")}
+                                            description={t("department.deleteConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button
                                                 danger
                                                 icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}
                                             >
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
 
                                 <Descriptions bordered column={1} size="middle">
-                                    <Descriptions.Item label="Mô tả">
+                                    <Descriptions.Item label={t("common.description")}>
                                         {isEditing ? (
                                             <Input.TextArea
                                                 value={editedDept?.description}
@@ -414,7 +416,7 @@ export const DepartmentPage = () => {
                                             selectedDept.description
                                         )}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Trưởng phòng">
+                                    <Descriptions.Item label={t("department.manager")}>
                                         {isEditing ? (
                                             // <Input.TextArea
                                             //     value={editedDept?.managerName}
@@ -428,7 +430,7 @@ export const DepartmentPage = () => {
                                             <Select
                                                 value={editedDept?.managerId}
                                                 className="w-full"
-                                                placeholder="Chọn trưởng phòng"
+                                                placeholder={t("department.selectManager")}
                                                 options={employeeOptions}
                                                 showSearch // cho phép gõ để lọc
                                                 optionFilterProp="label"
@@ -485,7 +487,7 @@ export const DepartmentPage = () => {
                                             icon={<Ban size={16} />}
                                             onClick={handleCancel}
                                         >
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
 
                                         <Button
@@ -494,7 +496,7 @@ export const DepartmentPage = () => {
                                             icon={<Check size={16} />}
                                             onClick={handleUpdate}
                                         >
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
@@ -508,7 +510,7 @@ export const DepartmentPage = () => {
                                         downloadAttendanceReport({ fromDate: dayjs().format("YYYY-MM-DD"), endDate: dayjs().format("YYYY-MM-DD"), departmentId: selectedDept.id! });
                                     }}
                                 >
-                                    Xuất danh sách chấm công hôm nay ra file Excel
+                                    {t("department.exportAttendance")}
                                 </Button>
                                 <Button
                                     className="w-full mt-4"
@@ -519,11 +521,11 @@ export const DepartmentPage = () => {
                                         downloadSalaryTableReport({ fromDate: dayjs().format("YYYY-MM-DD"), endDate: dayjs().format("YYYY-MM-DD"), departmentId: selectedDept.id! });
                                     }}
                                 >
-                                    Xuất danh sách khen thưởng / kỷ luật hôm nay ra file Excel
+                                    {t("department.exportRewardPenalty")}
                                 </Button>
                             </>
                         ) : (
-                            <p>Chọn một phòng ban để xem chi tiết.</p>
+                            <p>{t("department.selectHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -531,24 +533,24 @@ export const DepartmentPage = () => {
 
             {/* MODAL THÊM MỚI */}
             <Modal
-                title="Thêm phòng ban mới"
+                title={t("department.addTitle")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form form={form} layout="vertical">
                     <Form.Item
-                        label="Tên phòng ban"
+                        label={t("department.name")}
                         name="name"
                         rules={[
-                            { required: true, message: "Vui lòng nhập tên!" },
+                            { required: true, message: t("common.nameRequired") },
                         ]}
                     >
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Mô tả" name="description">
+                    <Form.Item label={t("common.description")} name="description">
                         <Input.TextArea rows={3} />
                     </Form.Item>
                 </Form>

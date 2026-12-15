@@ -1,0 +1,26 @@
+{
+  "status": {
+    "approved": "Đã duyệt",
+    "pending": "Chờ duyệt",
+    "rejected": "Từ chối"
+  },
+  "approvedMsg": "Yêu cầu đã được duyệt!",
+  "approveFailed": "Duyệt thất bại",
+  "reasonRequired": "Vui lòng nhập lý do từ chối!",
+  "rejectedMsg": "Yêu cầu đã bị từ chối!",
+  "reasonSent": "Đã gửi lý do từ chối",
+  "rejectFailed": "Từ chối thất bại",
+  "category": "Loại yêu cầu",
+  "content": "Nội dung",
+  "createdAt": "Ngày tạo",
+  "approveColumn": "Duyệt yêu cầu",
+  "approveConfirm": "Xác nhận duyệt yêu cầu",
+  "approve": "Duyệt",
+  "rejectConfirm": "Xác nhận từ chối yêu cầu",
+  "reject": "Từ chối",
+  "searchPlaceholder": "Tìm kiếm yêu cầu (approved, pending, rejected)...",
+  "pendingOnly": "Yêu cầu chưa được duyệt",
+  "reasonTitle": "Nhập lý do từ chối",
+  "reasonPlaceholder": "Nhập lý do từ chối yêu cầu này...",
+  "listTitle": "Danh sách yêu cầu ({{count}})"
+}

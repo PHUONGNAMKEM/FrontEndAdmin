@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState } from "react";
 import { Button, Card, Form, Input, Popconfirm, Radio, Space, Typography, notification } from "antd";
 import { PlusCircle, Save, ArrowLeft, Trash2 } from "lucide-react";
@@ -8,6 +9,7 @@ import { useCourseQuestionStore } from "src/stores/course/useCourseQuestionStore
 const { Title } = Typography;
 
 export const CourseQuestionForm = () => {
+    const { t } = useTranslation();
     const { courseId } = useParams(); // /courses/:courseId/questions
     const navigate = useNavigate();
     const { addQuestion } = useCourseQuestionStore();
@@ -48,36 +50,36 @@ export const CourseQuestionForm = () => {
     const handleSubmit = async () => {
         try {
             if (questions.length < 1) {
-                notification.info({ message: "Phải có ít nhất 1 câu hỏi!", duration: 3 });
+                notification.info({ message: t("course.q.atLeastOne"), duration: 3 });
                 return;
             }
             for (const q of questions) {
                 if (q.content === "") {
-                    notification.info({ message: "Câu hỏi không được để trống!", duration: 3 });
+                    notification.info({ message: t("course.q.emptyQuestion"), duration: 3 });
                     return;
                 }
                 if (q.content.length < 3) {
-                    notification.info({ message: "Nội dung câu hỏi phải có ít nhất 3 ký tự!", duration: 3 });
+                    notification.info({ message: t("course.q.minLength"), duration: 3 });
                     return;
                 }
                 if (q.a === "" || q.b === "" || q.c === "" || q.d === "") {
-                    notification.info({ message: "Vui lòng nhập đầy đủ các đáp án!", duration: 3 });
+                    notification.info({ message: t("course.q.allAnswers"), duration: 3 });
                     return;
                 }
                 if (!q.content.trim()) continue;
                 await addQuestion(q); // vì chưa có API tạo nhiều câu hỏi cùng lúc nên phải lặp từng câu hỏi
             }
 
-            notification.success({ message: "Tạo đề thi thành công!", duration: 3 });
+            notification.success({ message: t("course.q.examCreated"), duration: 3 });
             navigate(-1); // quay lại trang trước đó, navigate(1) -> tiến tới 1 trang. Cứ nhớ + là tiến, - là lùi
         } catch (err: any) {
-            notification.error({ message: "Tạo câu hỏi thất bại!", duration: 3 });
+            notification.error({ message: t("course.q.createFailed"), duration: 3 });
         }
     };
 
     const handleRemoveQuestion = (index: number) => {
         if (questions.length <= 1) {
-            notification.info({ message: "Phải có ít nhất 1 câu hỏi!" });
+            notification.info({ message: t("course.q.atLeastOne") });
             return;
         }
         setQuestions(prev => prev.filter((_, i) => i !== index));
@@ -86,70 +88,70 @@ export const CourseQuestionForm = () => {
     return (
         <div>
             <div className="flex items-center justify-between mb-4">
-                <Title level={3}>Tạo đề thi cho khóa học</Title>
+                <Title level={3}>{t("course.createExam")}</Title>
                 <Button
                     icon={<ArrowLeft size={18} />}
                     onClick={() => navigate(-1)}
                 >
-                    Quay lại
+                    {t("common.back")}
                 </Button>
             </div>
 
             {questions.map((q, index) => (
                 <Card
                     key={index}
-                    title={`Câu hỏi ${index + 1}`}
+                    title={t("course.q.numbered", { n: index + 1 })}
                     bordered
                     className="!mb-4"
                     extra={
                         <Popconfirm
-                            title="Xóa câu hỏi này?"
-                            okText="Xóa"
-                            cancelText="Hủy"
+                            title={t("course.q.deleteConfirm")}
+                            okText={t("common.delete")}
+                            cancelText={t("common.cancel")}
                             onConfirm={() => handleRemoveQuestion(index)}
                         >
                             <Button danger type="text" icon={<Trash2 size={16} />}>
-                                Xóa
+                                {t("common.delete")}
                             </Button>
                         </Popconfirm>
                     }
                 >
                     <Form layout="vertical">
-                        <Form.Item label="Nội dung câu hỏi">
+                        <Form.Item label={t("course.q.content")}>
                             <Input.TextArea
                                 rows={2}
                                 value={q.content}
                                 onChange={(e) => handleChange(index, "content", e.target.value)}
-                                placeholder="Nhập nội dung câu hỏi..."
+                                placeholder={t("course.q.contentPlaceholder")}
                             />
                         </Form.Item>
 
-                        <Form.Item label="Các đáp án">
+                        <Form.Item label={t("course.q.answers")}>
                             <Space direction="vertical" className="w-full">
                                 <Input
-                                    placeholder="Đáp án A"
+                                    placeholder={t("course.q.answerA")}
                                     value={q.a}
                                     onChange={(e) => handleChange(index, "a", e.target.value)}
                                 />
                                 <Input
-                                    placeholder="Đáp án B"
+                                    placeholder={t("course.q.answerB")}
                                     value={q.b}
                                     onChange={(e) => handleChange(index, "b", e.target.value)}
                                 />
                                 <Input
-                                    placeholder="Đáp án C"
+                                    placeholder={t("course.q.answerC")}
                                     value={q.c}
                                     onChange={(e) => handleChange(index, "c", e.target.value)}
                                 />
                                 <Input
-                                    placeholder="Đáp án D"
+                                    placeholder={t("course.q.answerD")}
                                     value={q.d}
                                     onChange={(e) => handleChange(index, "d", e.target.value)}
                                 />
                             </Space>
                         </Form.Item>
 
-                        <Form.Item label="Đáp án đúng">
+                        <Form.Item label={t("course.q.correct")}>
                             <Radio.Group
                                 value={q.correct}
                                 onChange={(e) => handleChange(index, "correct", e.target.value)}
@@ -170,7 +172,7 @@ export const CourseQuestionForm = () => {
                     icon={<PlusCircle size={18} />}
                     onClick={handleAddQuestion}
                 >
-                    Thêm câu hỏi
+                    {t("course.q.add")}
                 </Button>
 
                 <Button
@@ -179,7 +181,7 @@ export const CourseQuestionForm = () => {
                     icon={<Save size={18} />}
                     onClick={handleSubmit}
                 >
-                    Lưu đề thi
+                    {t("course.q.saveExam")}
                 </Button>
             </Space>
         </div>

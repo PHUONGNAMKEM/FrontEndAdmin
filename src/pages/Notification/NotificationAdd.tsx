@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { Modal, Form, Input, Radio, Checkbox, List, Typography, notification, Tag } from "antd";
 import { useEmployeeStore } from "src/stores/useEmployeeStore";
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export const NotificationAdd = ({ open, onClose, onSuccess }: Props) => {
+    const { t } = useTranslation();
     const [form] = Form.useForm();
 
     // const { employees, fetchEmployees, meta: metaEmployee } = useEmployeeStore();
@@ -51,7 +53,7 @@ export const NotificationAdd = ({ open, onClose, onSuccess }: Props) => {
                 targetUserIds: mode === "all" ? null : (selectedUserIds.length > 0 ? selectedUserIds : null),
             });
 
-            notification.success({ message: "Tạo thông báo thành công!" });
+            notification.success({ message: t("notification.createSuccess") });
 
             form.resetFields();
             setSelectedUserIds([]);
@@ -61,30 +63,30 @@ export const NotificationAdd = ({ open, onClose, onSuccess }: Props) => {
         } catch (err: any) {
             console.log(">> Check fail noti: ", err);
             notification.error({
-                message: "Tạo thất bại",
-                description: err?.response?.data?.message || "Lỗi không xác định.",
+                message: t("notification.createFailed"),
+                description: err?.response?.data?.message || t("common.unknownError"),
             });
         }
     };
 
     return (
         <Modal
-            title="Tạo thông báo"
+            title={t("notification.create")}
             open={open}
             onCancel={onClose}
             onOk={handleSubmit}
-            okText="Gửi thông báo"
+            okText={t("notification.send")}
         >
             <Form layout="vertical" form={form}>
-                <Form.Item label="Tiêu đề" name="title" rules={[{ required: true }]}>
+                <Form.Item label={t("common.title")} name="title" rules={[{ required: true }]}>
                     <Input />
                 </Form.Item>
 
-                <Form.Item label="Nội dung" name="content" rules={[{ required: true }]}>
+                <Form.Item label={t("common.content")} name="content" rules={[{ required: true }]}>
                     <Input.TextArea rows={3} />
                 </Form.Item>
 
-                <Form.Item label="Loại" name="type" initialValue="new" >
+                <Form.Item label={t("common.type")} name="type" initialValue="new" >
                     {/* <Input /> */}
                     <Tag color="blue">new</Tag>
                 </Form.Item>
@@ -93,7 +95,7 @@ export const NotificationAdd = ({ open, onClose, onSuccess }: Props) => {
                     <Input />
                 </Form.Item>
 
-                <Form.Item label="Gửi thông báo cho">
+                <Form.Item label={t("notification.sendTo")}>
                     <Radio.Group
                         value={mode}
                         onChange={(e) => {
@@ -101,16 +103,16 @@ export const NotificationAdd = ({ open, onClose, onSuccess }: Props) => {
                             setSelectedUserIds([]);
                         }}
                     >
-                        <Radio value="one">Một nhân viên</Radio>
-                        <Radio value="multi">Nhiều nhân viên</Radio>
-                        <Radio value="all">Tất cả nhân viên</Radio>
+                        <Radio value="one">{t("notification.target.one")}</Radio>
+                        <Radio value="multi">{t("notification.target.multi")}</Radio>
+                        <Radio value="all">{t("notification.target.all")}</Radio>
                     </Radio.Group>
                 </Form.Item>
 
                 {mode !== "all" && (
                     <div
                         style={{
-                            border: "1px solid #eee",
+                            border: "1px solid var(--border-default)",
                             borderRadius: 6,
                             maxHeight: 200,
                             overflowY: "auto",
@@ -137,7 +139,7 @@ export const NotificationAdd = ({ open, onClose, onSuccess }: Props) => {
                 {mode === "all" && (
                     <div className="flex items-center gap-2">
                         <IconWrapper Icon={OctagonAlert} color="#FAAD14" />
-                        <Text type="warning">Hệ thống sẽ gửi tới TẤT CẢ nhân viên.</Text>
+                        <Text type="warning">{t("notification.sendAllWarning")}</Text>
                     </div>
                 )}
             </Form>

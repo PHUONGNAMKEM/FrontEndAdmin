@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import {
     Table, Button, Space, Input, Form, Typography, notification,
@@ -21,6 +22,7 @@ import { useUserStore } from "src/stores/useUserStore";
 const { Title } = Typography;
 
 export const NotificationPage = () => {
+    const { t } = useTranslation();
 
     const [viewMode, setViewMode] =
         useState<"dashboard" | "list" | "detail">("dashboard");
@@ -73,11 +75,11 @@ export const NotificationPage = () => {
     useEffect(() => {
         setHeaderContent(
             <h2 className="text-xl font-bold text-[var(--text-color)]">
-                Tổng số thông báo: <span>{meta?.total || 0}</span>
+                {t("notification.total")} <span>{meta?.total || 0}</span>
             </h2>
         );
         return () => setHeaderContent(null);
-    }, [meta?.total]);
+    }, [meta?.total, t]);
 
     /* CRUD */
     const handleEditToggle = () => {
@@ -112,7 +114,7 @@ export const NotificationPage = () => {
             //     description: "Bạn chưa chỉnh sửa bất kỳ thông tin nào.",
             //     placement: "topRight",
             // });
-            message.info("Không có thay đổi nào để cập nhật.");
+            message.info(t("common.noChanges"));
 
             return; // ko có thay đổi -> k gọi api
         }
@@ -144,14 +146,14 @@ export const NotificationPage = () => {
         try {
             await updateNotification(selected.id, changed);
 
-            notification.success({ message: "Cập nhật thành công!" });
+            notification.success({ message: t("common.updateSuccess") });
 
             fetchNotifications(currentPage, currentSize, searchText);
             setSelected({ ...selected, ...changed });
             setIsEditing(false);
 
         } catch (err) {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -171,14 +173,14 @@ export const NotificationPage = () => {
         try {
             await updateNotification(selected.id, payload);
 
-            notification.success({ message: "Đã chuyển thông báo sang trạng thái deleted!" });
+            notification.success({ message: t("notification.softDeleted") });
 
             // refresh list + cập nhật detail đang xem
             await fetchNotifications(currentPage, currentSize, searchText);
             setSelected({ ...selected, ...payload });
             setIsEditing(false);
         } catch (err) {
-            notification.error({ message: "Xóa (soft delete) thất bại!" });
+            notification.error({ message: t("notification.softDeleteFailed") });
         }
     };
 
@@ -228,10 +230,10 @@ export const NotificationPage = () => {
             const backendMsg =
                 err?.response?.data?.message ||
                 err?.message ||
-                "Đã xảy ra lỗi không xác định.";
+                t("common.unknownError");
 
             notification.warning({
-                message: "Không tìm thấy kết quả",
+                message: t("common.notFound"),
                 description: backendMsg,
             });
         }
@@ -239,16 +241,16 @@ export const NotificationPage = () => {
 
     /* Table */
     const columns = [
-        { title: "Tiêu đề", dataIndex: "title", key: "title" },
-        { title: "Loại", dataIndex: "type", key: "type" },
+        { title: t("common.title"), dataIndex: "title", key: "title" },
+        { title: t("common.type"), dataIndex: "type", key: "type" },
         {
-            title: "Tác giả",
+            title: t("notification.author"),
             dataIndex: "actorName",
             key: "actorName",
             render: (v: string) => <Tag color="blue">{v}</Tag>,
         },
         {
-            title: "Ngày tạo",
+            title: t("request.createdAt"),
             dataIndex: "createdAt",
             key: "createdAt",
             render: (v: string) => new Date(v).toLocaleString(),
@@ -267,13 +269,13 @@ export const NotificationPage = () => {
     ];
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
 
             {/* Toolbar */}
             <div className="flex items-center justify-between mb-4">
 
                 <Input
-                    placeholder="Tìm thông báo..."
+                    placeholder={t("notification.searchPlaceholder")}
                     prefix={<IconWrapper Icon={Search} />}
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
@@ -309,7 +311,7 @@ export const NotificationPage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Tạo thông báo
+                        {t("notification.create")}
                     </Button>
                 </Space>
             </div>
@@ -317,11 +319,11 @@ export const NotificationPage = () => {
             {/* ===== Dashboard ===== */}
             {viewMode === "dashboard" ? (
                 <div>
-                    <Title level={4} className="!my-6">Danh sách thông báo</Title>
+                    <Title level={4} className="!my-6">{t("notification.listTitle")}</Title>
                     {/* Test Framer motion */}
                     {/* <motion.div
                         whileHover={{ scale: 1.03 }}
-                        className="p-4 bg-white rounded-lg shadow-md"
+                        className="p-4 bg-[var(--surface)] rounded-lg shadow-md"
                     >
                         <h3 className="font-bold">Notifications</h3>
                     </motion.div> */}
@@ -391,7 +393,7 @@ export const NotificationPage = () => {
                                     style={{
                                         cursor: "pointer",
                                         background:
-                                            selected?.id === item.id ? "#e6f4ff" : "transparent",
+                                            selected?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
                                     }}
@@ -440,11 +442,11 @@ export const NotificationPage = () => {
                                         />
 
                                         <Popconfirm
-                                            title="Xóa thông báo?"
+                                            title={t("notification.deleteConfirm")}
                                             onConfirm={handleSoftDelete}
                                         >
                                             <Button disabled={selected.type === "deleted"} danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}>
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
@@ -452,7 +454,7 @@ export const NotificationPage = () => {
 
                                 <Descriptions bordered column={1} size="middle">
 
-                                    <Descriptions.Item label="Nội dung">
+                                    <Descriptions.Item label={t("common.content")}>
                                         {isEditing ? (
                                             <Input.TextArea
                                                 rows={3}
@@ -466,7 +468,7 @@ export const NotificationPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Loại">
+                                    <Descriptions.Item label={t("common.type")}>
                                         {isEditing ? (
                                             // <Input
                                             //     value={edited?.type}
@@ -503,15 +505,15 @@ export const NotificationPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Người tạo">
+                                    <Descriptions.Item label={t("notification.createdBy")}>
                                         <Tag color="blue">{selected.actorName}</Tag>
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Ngày tạo">
+                                    <Descriptions.Item label={t("request.createdAt")}>
                                         {new Date(selected.createdAt).toLocaleString()}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="URL hành động">
+                                    <Descriptions.Item label={t("notification.actionUrl")}>
                                         {isEditing ? (
                                             <Input
                                                 value={edited?.actionUrl}
@@ -525,7 +527,7 @@ export const NotificationPage = () => {
                                     {/* ------- Khi up date thì hỏi coi chọn 1, nhiều hay tất cả ------- */}
                                     {isEditing && (
                                         <>
-                                            <Descriptions.Item label="Gửi thông báo cho">
+                                            <Descriptions.Item label={t("notification.sendTo")}>
                                                 <Radio.Group
                                                     value={updateMode}
                                                     onChange={(e) => {
@@ -533,16 +535,16 @@ export const NotificationPage = () => {
                                                         setUpdateSelectedUserIds([]);
                                                     }}
                                                 >
-                                                    <Radio value="one">Một nhân viên</Radio>
-                                                    <Radio value="multi">Nhiều nhân viên</Radio>
-                                                    <Radio value="all">Tất cả nhân viên</Radio>
+                                                    <Radio value="one">{t("notification.target.one")}</Radio>
+                                                    <Radio value="multi">{t("notification.target.multi")}</Radio>
+                                                    <Radio value="all">{t("notification.target.all")}</Radio>
                                                 </Radio.Group>
                                             </Descriptions.Item>
 
                                             {updateMode !== "all" && (
                                                 <div
                                                     style={{
-                                                        border: "1px solid #eee",
+                                                        border: "1px solid var(--border-default)",
                                                         borderRadius: 6,
                                                         padding: 8,
                                                         maxHeight: 200,
@@ -596,7 +598,7 @@ export const NotificationPage = () => {
                                             icon={<Ban size={16} />}
                                             onClick={handleCancel}
                                         >
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
 
                                         <Button
@@ -605,13 +607,13 @@ export const NotificationPage = () => {
                                             icon={<Check size={16} />}
                                             onClick={handleUpdate}
                                         >
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn thông báo để xem chi tiết.</p>
+                            <p>{t("notification.selectHint")}</p>
                         )}
                     </Card>
                 </div>

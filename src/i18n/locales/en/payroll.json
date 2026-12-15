@@ -1,0 +1,43 @@
+{
+  "status": {
+    "draft": "Draft",
+    "processed": "Processed",
+    "locked": "Locked"
+  },
+  "total": "Total payroll periods:",
+  "noChanges": "No changes.",
+  "updateSuccess": "Payroll period updated successfully!",
+  "deleteSuccess": "Payroll period deleted successfully!",
+  "deleteFailed": "Failed to delete payroll period!",
+  "createSuccess": "Payroll period created successfully!",
+  "createFailed": "Failed to create payroll period!",
+  "period": "Payroll period",
+  "viewDetail": "View details",
+  "periodDetail": "Period details",
+  "exportExcel": "Export Excel",
+  "searchPlaceholder": "Search payroll periods...",
+  "deleteTitle": "Delete payroll period",
+  "deleteConfirm": "Are you sure you want to delete this payroll period?",
+  "selectHint": "Select a payroll period to view details.",
+  "addTitle": "Add new payroll period",
+  "periodFormat": "Payroll period (YYYY-MM)",
+  "periodExample": "e.g. 2025-11",
+  "gross": "Gross income",
+  "net": "Net pay",
+  "downloadPdf": "Download PDF",
+  "periodDetailCount_one": "Payroll period details ({{count}} employee)",
+  "periodDetailCount_other": "Payroll period details ({{count}} employees)",
+  "closedListTitle": "Closed payroll details for {{period}}",
+  "detail": {
+    "title": "Employee payslip details",
+    "loading": "Loading details...",
+    "noData": "No detail data.",
+    "type": "Type",
+    "amount": "Amount",
+    "workDetail": "Work details",
+    "summary": "Salary summary",
+    "earnings": "Total earnings",
+    "deductions": "Total deductions",
+    "items": "Itemized breakdown"
+  }
+}

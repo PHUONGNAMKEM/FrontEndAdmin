@@ -1,0 +1,12 @@
+{
+  "logoutSuccess": "Đăng xuất thành công",
+  "logoutFailed": "Đăng xuất thất bại",
+  "login": "Đăng nhập",
+  "greeting": "Chào {{name}}",
+  "home": "Trang chủ",
+  "notification": "Thông báo",
+  "notificationHistory": "Lịch sử thông báo",
+  "unreadNotifications": "Thông báo chưa đọc của nhân viên",
+  "loggingOut": "Đang đăng xuất...",
+  "logout": "Đăng xuất"
+}

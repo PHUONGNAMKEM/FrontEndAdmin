@@ -1,0 +1,15 @@
+{
+  "total": "Total roles:",
+  "updateSuccess": "Role updated successfully!",
+  "deleteSuccess": "Role deleted successfully!",
+  "createSuccess": "Role added successfully!",
+  "name": "Role name",
+  "userCount": "Users",
+  "searchPlaceholder": "Search roles...",
+  "add": "Add role",
+  "listTitle": "Roles",
+  "deleteConfirm": "Delete this role?",
+  "permissions": "Permissions",
+  "selectHint": "Select a role to view details.",
+  "nameRequired": "Please enter a role name!"
+}

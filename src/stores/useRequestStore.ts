@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { create } from "zustand";
 import { fetchRequestAPI, updateRequestStatusAPI } from "src/services/api.services";
 import { ApiResponse, PaginationMeta } from "src/types/api";
@@ -72,7 +73,7 @@ export const useRequestStore = create<RequestStore>((set, get) => {
                 );
                 const data = res.data;
                 if (!data.success) {
-                    throw new Error(data.message || "Duyệt thất bại");
+                    throw new Error(data.message || i18n.t("request.approveFailed"));
                 }
 
                 // Cập nhật local ngay cho tab hiện tại (cho mượt),

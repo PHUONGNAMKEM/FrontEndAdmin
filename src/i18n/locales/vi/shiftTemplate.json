@@ -1,0 +1,19 @@
+{
+  "total": "Tổng số mẫu ca:",
+  "code": "Mã ca",
+  "name": "Tên ca",
+  "time": "Thời gian",
+  "hours": "Số giờ",
+  "searchPlaceholder": "Tìm kiếm mẫu ca...",
+  "add": "Thêm mẫu ca",
+  "listTitle": "Danh sách mẫu ca",
+  "deleteConfirm": "Xóa mẫu ca?",
+  "workingHours": "Giờ làm việc",
+  "breakMinutes": "Phút nghỉ",
+  "totalHours": "Tổng giờ làm",
+  "selectHint": "Chọn mẫu ca để xem chi tiết.",
+  "codeRequired": "Nhập mã ca",
+  "nameRequired": "Nhập tên ca",
+  "startTime": "Giờ bắt đầu",
+  "endTime": "Giờ kết thúc"
+}

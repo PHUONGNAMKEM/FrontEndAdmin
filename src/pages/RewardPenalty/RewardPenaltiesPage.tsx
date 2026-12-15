@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import {
     Table, Space, Button, Input, Card, Descriptions, List, Typography, message, Dropdown, Pagination, Popconfirm, Modal, Form,
@@ -21,6 +22,7 @@ import { useRewardPenaltyStore } from "src/stores/useRewardPenaltyStore";
 const { Title } = Typography;
 
 export const RewardPenaltiesPage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedItem, setSelectedItem] = useState<RewardPenaltyDetail | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -62,12 +64,12 @@ export const RewardPenaltiesPage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số thưởng/phạt: <span>{meta?.total || 0}</span>
+                    {t("rewardPenalty.total")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     const handleEditToggle = () => {
         setIsEditing(!isEditing);
@@ -134,15 +136,15 @@ export const RewardPenaltiesPage = () => {
                 changed[key as keyof RewardPenaltyDetail] = newValue as any;
         });
 
-        if (Object.keys(changed).length === 0) return message.info("Không có thay đổi nào.");
+        if (Object.keys(changed).length === 0) return message.info(t("payroll.noChanges"));
 
         try {
             await updateRewardPenalty(selectedItem.id, changed);
-            notification.success({ message: "Cập nhật thành công!" });
+            notification.success({ message: t("common.updateSuccess") });
             setIsEditing(false);
             setSelectedItem((p) => (p ? { ...p, ...changed } : p));
         } catch (err) {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -150,11 +152,11 @@ export const RewardPenaltiesPage = () => {
         if (!selectedItem?.id) return;
         try {
             await deleteRewardPenalty(selectedItem.id);
-            notification.success({ message: "Xóa thành công!" });
+            notification.success({ message: t("common.deleteSuccess") });
             setSelectedItem(null);
             fetchRewardPenalties(currentPage, currentSize);
         } catch (error: any) {
-            notification.error({ message: "Xóa thất bại!", description: error.message });
+            notification.error({ message: t("common.deleteFailed"), description: error.message });
         }
     };
 
@@ -165,18 +167,18 @@ export const RewardPenaltiesPage = () => {
                 ...values,
                 decidedAt: values.decidedAt.format("YYYY-MM-DD"),
             });
-            notification.success({ message: "Thêm mới thành công!" });
+            notification.success({ message: t("common.createSuccess") });
             setModalOpen(false);
             form.resetFields();
             fetchRewardPenalties(currentPage, currentSize);
         } catch {
-            notification.error({ message: "Thêm mới thất bại!" });
+            notification.error({ message: t("common.createFailedNew") });
         }
     };
 
     const columns = [
         {
-            title: "Nhân viên", dataIndex: "employeeFullName", key: "employeeFullName", render: (fullName: string, record: RewardPenaltyDetail) => (
+            title: t("salary.table.employee"), dataIndex: "employeeFullName", key: "employeeFullName", render: (fullName: string, record: RewardPenaltyDetail) => (
                 <Space>
                     <Avatar src={record.employeeAvatarUrl} />
                     <div>
@@ -185,10 +187,10 @@ export const RewardPenaltiesPage = () => {
                 </Space>
             ),
         },
-        { title: "Loại", dataIndex: "typeName", key: "typeName" },
-        { title: "Hình thức", dataIndex: "kind", key: "kind", render: (v: string) => v === "reward" ? "Thưởng" : "Phạt" },
-        { title: "Số tiền", dataIndex: "finalAmount", key: "finalAmount" },
-        { title: "Ngày", dataIndex: "decidedAt", key: "decidedAt" },
+        { title: t("common.type"), dataIndex: "typeName", key: "typeName" },
+        { title: t("rewardPenalty.formLabel"), dataIndex: "kind", key: "kind", render: (v: string) => v === "reward" ? t("rewardPenalty.kind.reward") : t("rewardPenalty.kind.penalty") },
+        { title: t("common.amount"), dataIndex: "finalAmount", key: "finalAmount" },
+        { title: t("common.date"), dataIndex: "decidedAt", key: "decidedAt" },
     ];
 
     const handleChangeItem = (item: RewardPenaltyDetail) => {
@@ -214,12 +216,12 @@ export const RewardPenaltiesPage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== TOOLBAR ===== */}
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
                 <div className="flex items-center">
                     <Input
-                        placeholder="Tìm kiếm..."
+                        placeholder={t("common.searchShort")}
                         prefix={<IconWrapper Icon={Search} />}
                         style={{ width: 320, marginRight: "16px" }}
                         value={searchText}
@@ -231,9 +233,9 @@ export const RewardPenaltiesPage = () => {
                         style={{ width: 100 }}
                         onChange={(value) => filterRewardPenalties(1, 10, value)}
                         options={[
-                            { value: 2, label: "Tất cả" },
-                            { value: 0, label: "Thưởng" },
-                            { value: 1, label: "Phạt" },
+                            { value: 2, label: t("common.all") },
+                            { value: 0, label: t("rewardPenalty.kind.reward") },
+                            { value: 1, label: t("rewardPenalty.kind.penalty") },
                         ]}
                     />
                 </div>
@@ -256,7 +258,7 @@ export const RewardPenaltiesPage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm mới
+                        {t("common.addNew")}
                     </Button>
                     <Dropdown
                         menu={{
@@ -264,15 +266,15 @@ export const RewardPenaltiesPage = () => {
                                 {
                                     type: "group",
                                     label: (
-                                        <div className="w-full py-1 font-semibold text-center text-black cursor-default pointer-events-none select-none">
-                                            Xuất file Excel Tháng này
+                                        <div className="w-full py-1 font-semibold text-center text-[var(--text-color)] cursor-default pointer-events-none select-none">
+                                            {t("rewardPenalty.exportThisMonth")}
                                         </div>
                                     ),
                                     children: []
                                 },
                                 {
                                     key: "attendance",
-                                    label: "Xuất file Excel Chấm công",
+                                    label: t("rewardPenalty.exportAttendance"),
                                     icon: <IconWrapper Icon={FileDown} />,
                                     onClick: ({ domEvent }) => {
                                         domEvent.stopPropagation();
@@ -281,7 +283,7 @@ export const RewardPenaltiesPage = () => {
                                 },
                                 {
                                     key: "attendance-reward-penalty",
-                                    label: "Xuất file Excel Khen thưởng / Kỷ luật",
+                                    label: t("rewardPenalty.exportRewardPenalty"),
                                     icon: <IconWrapper Icon={FileDown} />,
                                     onClick: ({ domEvent }) => {
                                         domEvent.stopPropagation();
@@ -325,14 +327,14 @@ export const RewardPenaltiesPage = () => {
                                     onClick={() => handleChangeItem(item)}
                                     style={{
                                         cursor: "pointer",
-                                        background: selectedItem?.id === item.id ? "#e6f4ff" : "transparent",
+                                        background: selectedItem?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
                                     }}
                                 >
                                     <div>
                                         <div style={{ fontWeight: 600 }}>{item.typeName}</div>
-                                        <div style={{ fontSize: 12, color: "#888" }}>{item.kind === "reward" ? "Thưởng" : "Phạt"}</div>
+                                        <div style={{ fontSize: 12, color: "#888" }}>{item.kind === "reward" ? t("rewardPenalty.kind.reward") : t("rewardPenalty.kind.penalty")}</div>
                                     </div>
                                 </List.Item>
                             )}
@@ -352,17 +354,17 @@ export const RewardPenaltiesPage = () => {
                                     </Title>
                                     <Space>
                                         <Button type="text" icon={<IconWrapper Icon={Edit3} />} onClick={handleEditToggle} />
-                                        <Popconfirm title="Xóa?" onConfirm={confirmDelete}>
-                                            <Button danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}>Xóa</Button>
+                                        <Popconfirm title={t("rewardPenalty.deleteShort")} onConfirm={confirmDelete}>
+                                            <Button danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}>{t("common.delete")}</Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
 
                                 <Descriptions bordered column={1}>
-                                    <Descriptions.Item label="Loại">
-                                        {selectedItem.kind === "penalty" ? "Phạt" : "Thưởng"}
+                                    <Descriptions.Item label={t("common.type")}>
+                                        {selectedItem.kind === "penalty" ? t("rewardPenalty.kind.penalty") : t("rewardPenalty.kind.reward")}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Nhân viên">
+                                    <Descriptions.Item label={t("salary.table.employee")}>
                                         <Space>
                                             <Avatar src={selectedItem.employeeAvatarUrl} />
                                             <div>
@@ -370,9 +372,9 @@ export const RewardPenaltiesPage = () => {
                                             </div>
                                         </Space>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Số tiền">{selectedItem.finalAmount}</Descriptions.Item>
+                                    <Descriptions.Item label={t("common.amount")}>{selectedItem.finalAmount}</Descriptions.Item>
                                     {/* <Descriptions.Item label="Ngày quyết định">{selectedItem.decidedAt}</Descriptions.Item> */}
-                                    <Descriptions.Item label="Ngày quyết định">
+                                    <Descriptions.Item label={t("rewardPenalty.decidedAt")}>
                                         {isEditing ? (
                                             <DatePicker
                                                 className="w-full"
@@ -393,7 +395,7 @@ export const RewardPenaltiesPage = () => {
                                             dayjs(selectedItem.decidedAt).format("YYYY-MM-DD")
                                         )}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Lý do">
+                                    <Descriptions.Item label={t("rewardPenalty.reason")}>
                                         {isEditing ? (
                                             <Input.TextArea
                                                 rows={3}
@@ -408,13 +410,13 @@ export const RewardPenaltiesPage = () => {
 
                                 {isEditing && (
                                     <div className="flex justify-end mt-4">
-                                        <Button onClick={handleCancel} icon={<Ban size={16} />}>Hủy</Button>
-                                        <Button className="ml-2" type="primary" icon={<Check size={16} />} onClick={handleUpdate}>Cập nhật</Button>
+                                        <Button onClick={handleCancel} icon={<Ban size={16} />}>{t("common.cancel")}</Button>
+                                        <Button className="ml-2" type="primary" icon={<Check size={16} />} onClick={handleUpdate}>{t("common.update")}</Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn bản ghi để xem chi tiết.</p>
+                            <p>{t("rewardPenalty.selectRecordHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -422,12 +424,12 @@ export const RewardPenaltiesPage = () => {
 
             {/* Modal thêm mới */}
             <Modal
-                title="Thêm thưởng/phạt"
+                title={t("rewardPenalty.addTitle")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form
                     form={form}
@@ -438,12 +440,12 @@ export const RewardPenaltiesPage = () => {
                 >
                     {/* Nhân viên */}
                     <Form.Item
-                        label="Nhân viên"
+                        label={t("salary.table.employee")}
                         name="employeeId"
-                        rules={[{ required: true, message: "Vui lòng chọn nhân viên" }]}
+                        rules={[{ required: true, message: t("rewardPenalty.employeeRequired") }]}
                     >
                         <Select
-                            placeholder="Chọn nhân viên"
+                            placeholder={t("contract.selectEmployee")}
                             options={employeeOptions}
                             showSearch
                             optionFilterProp="label"
@@ -470,12 +472,12 @@ export const RewardPenaltiesPage = () => {
 
                     {/* Loại thưởng/phạt */}
                     <Form.Item
-                        label="Loại thưởng/phạt"
+                        label={t("rewardPenalty.typeLabel")}
                         name="typeId"
-                        rules={[{ required: true, message: "Vui lòng chọn loại" }]}
+                        rules={[{ required: true, message: t("rewardPenalty.typeRequiredShort") }]}
                     >
                         <Select
-                            placeholder="Chọn loại thưởng/phạt"
+                            placeholder={t("rewardPenalty.selectType")}
                             options={typeOptions}
                             showSearch
                             optionFilterProp="label"
@@ -495,8 +497,8 @@ export const RewardPenaltiesPage = () => {
                                         }
                                     >
                                         {option.data.kind === "reward"
-                                            ? "Thưởng"
-                                            : "Phạt"}
+                                            ? t("rewardPenalty.kind.reward")
+                                            : t("rewardPenalty.kind.penalty")}
                                     </Tag>
                                 </div>
                             )}
@@ -517,9 +519,9 @@ export const RewardPenaltiesPage = () => {
                         />
                     </Form.Item> */}
 
-                    <Form.Item label="Số tiền tùy chỉnh" name="amountOverride">
+                    <Form.Item label={t("rewardPenalty.customAmount")} name="amountOverride">
                         <Select
-                            placeholder="Chọn số tiền"
+                            placeholder={t("rewardPenalty.selectAmountShort")}
                             allowClear
                             options={commonAmountOptions}
                             showSearch
@@ -532,26 +534,26 @@ export const RewardPenaltiesPage = () => {
                         />
                     </Form.Item>
 
-                    <Form.Item label="Lý do" name="customReason">
+                    <Form.Item label={t("rewardPenalty.reason")} name="customReason">
                         <Input.TextArea rows={3} />
                     </Form.Item>
 
                     <Form.Item
-                        label="Ngày quyết định"
+                        label={t("rewardPenalty.decidedAt")}
                         name="decidedAt"
-                        rules={[{ required: true, message: "Vui lòng chọn ngày" }]}
+                        rules={[{ required: true, message: t("rewardPenalty.dateRequired") }]}
                     >
                         <DatePicker className="w-full" format="YYYY-MM-DD" />
                     </Form.Item>
 
                     {/* Người quyết định = userId */}
                     <Form.Item
-                        label="Người quyết định"
+                        label={t("rewardPenalty.decidedBy")}
                         name="decidedBy"
-                        rules={[{ required: true, message: "Vui lòng chọn người quyết định" }]}
+                        rules={[{ required: true, message: t("rewardPenalty.decidedByRequired") }]}
                     >
                         <Select
-                            placeholder="Chọn người quyết định"
+                            placeholder={t("rewardPenalty.selectDecidedBy")}
                             options={decidedByOptions}
                             showSearch
                             optionFilterProp="label"
@@ -571,7 +573,7 @@ export const RewardPenaltiesPage = () => {
                                             {option.data.email}
                                         </div>
                                         <div style={{ fontSize: 12, color: "#888" }}>
-                                            Chức vụ: {option.data.roleName}
+                                            {t("rewardPenalty.positionPrefix")} {option.data.roleName}
                                         </div>
                                     </div>
                                 </Space>
@@ -584,7 +586,7 @@ export const RewardPenaltiesPage = () => {
 
             {/* Modal Export Excel Chấm công */}
             <Modal
-                title="Xuất file Excel Chấm công"
+                title={t("rewardPenalty.exportAttendance")}
                 open={exportModalOpen}
                 onCancel={() => setExportModalOpen(false)}
                 onOk={() => {
@@ -598,11 +600,11 @@ export const RewardPenaltiesPage = () => {
 
                     setExportModalOpen(false);
                 }}
-                okText="Xuất file"
-                cancelText="Hủy"
+                okText={t("common.exportFile")}
+                cancelText={t("common.cancel")}
             >
                 <Form layout="vertical">
-                    <Form.Item label="Từ ngày">
+                    <Form.Item label={t("common.fromDate")}>
                         <DatePicker
                             className="w-full"
                             value={fromDate}
@@ -611,7 +613,7 @@ export const RewardPenaltiesPage = () => {
                         />
                     </Form.Item>
 
-                    <Form.Item label="Đến ngày">
+                    <Form.Item label={t("common.toDate")}>
                         <DatePicker
                             className="w-full"
                             value={toDate}
@@ -624,7 +626,7 @@ export const RewardPenaltiesPage = () => {
 
             {/* Modal Export Excel Khen thưởng / Kỷ luật */}
             <Modal
-                title={<p>Xuất file Excel Khen thưởng / Kỷ luật</p>}
+                title={<p>{t("rewardPenalty.exportRewardPenalty")}</p>}
                 open={exportModalOpen}
                 onCancel={() => setExportModalOpen(false)}
                 onOk={() => {
@@ -638,11 +640,11 @@ export const RewardPenaltiesPage = () => {
 
                     setExportModalOpen(false);
                 }}
-                okText="Xuất file"
-                cancelText="Hủy"
+                okText={t("common.exportFile")}
+                cancelText={t("common.cancel")}
             >
                 <Form layout="vertical">
-                    <Form.Item label="Từ ngày">
+                    <Form.Item label={t("common.fromDate")}>
                         <DatePicker
                             className="w-full"
                             value={fromDate}
@@ -651,7 +653,7 @@ export const RewardPenaltiesPage = () => {
                         />
                     </Form.Item>
 
-                    <Form.Item label="Đến ngày">
+                    <Form.Item label={t("common.toDate")}>
                         <DatePicker
                             className="w-full"
                             value={toDate}

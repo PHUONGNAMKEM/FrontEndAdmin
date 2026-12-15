@@ -1,0 +1,26 @@
+{
+  "target": {
+    "one": "One employee",
+    "multi": "Multiple employees",
+    "all": "All employees"
+  },
+  "total": "Total notifications:",
+  "softDeleted": "Notification moved to deleted status!",
+  "softDeleteFailed": "Delete (soft delete) failed!",
+  "author": "Author",
+  "searchPlaceholder": "Search notifications...",
+  "create": "Create notification",
+  "listTitle": "Notifications",
+  "deleteConfirm": "Delete this notification?",
+  "createdBy": "Created by",
+  "actionUrl": "Action URL",
+  "sendTo": "Send to",
+  "selectHint": "Select a notification to view details.",
+  "historySearch": "Search by title or sender...",
+  "unread": "Unread",
+  "recipientUserId": "Recipient UserId",
+  "createSuccess": "Notification created successfully!",
+  "createFailed": "Creation failed",
+  "send": "Send notification",
+  "sendAllWarning": "The system will send to ALL employees."
+}

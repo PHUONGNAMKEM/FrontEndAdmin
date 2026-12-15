@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Avatar, DatePicker, Form, Input, Modal, notification, Select, Splitter } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
@@ -8,6 +9,7 @@ import { useUserStore } from "src/stores/useUserStore";
 import { Contract } from "src/types/contract/Contract";
 
 export default function ContractAdd() {
+    const { t } = useTranslation();
 
     const [form] = Form.useForm();
     const contractValues = Form.useWatch([], form); // theo dõi form thay đổi
@@ -42,7 +44,7 @@ export default function ContractAdd() {
                 endDate: dayjs(values.endDate).format("YYYY-MM-DD"),
             };
             await addContract!(payload);
-            notification.success({ message: "Thêm hợp đồng thành công!" });
+            notification.success({ message: t("contract.createSuccess") });
 
             setModalOpen(false);
             form.resetFields();
@@ -50,8 +52,8 @@ export default function ContractAdd() {
         } catch (err: any) {
             console.error("Add contract failed:", err);
             notification.error({
-                message: "Thêm hợp đồng thất bại!",
-                description: err?.message || "Vui lòng thử lại.",
+                message: t("contract.createFailed"),
+                description: err?.message || t("common.tryAgain"),
             });
         }
     };
@@ -147,12 +149,12 @@ export default function ContractAdd() {
 
     return (
         <Modal
-            title="Thêm hợp đồng mới"
+            title={t("contract.addTitle")}
             open={isModalOpen}
             onCancel={() => setModalOpen(false)}
             onOk={handleAdd}
-            okText="Thêm"
-            cancelText="Hủy"
+            okText={t("common.add")}
+            cancelText={t("common.cancel")}
             width="90vw"
         >
             <Form form={form} layout="vertical" initialValues={{
@@ -165,19 +167,19 @@ export default function ContractAdd() {
                 <Splitter style={{}}>
                     <Splitter.Panel defaultSize="30%" min="30%" max="60%" style={{ paddingRight: 16 }}>
                         <Form.Item
-                            label="Tiêu đề"
+                            label={t("contract.title")}
                             name="title"
-                            rules={[{ required: true, message: "Vui lòng nhập tiêu đề!" }]}
+                            rules={[{ required: true, message: t("contract.titleRequired") }]}
                         >
                             <Input />
                         </Form.Item>
                         {/* <Form.Item label="Mã hợp đồng" name="contractNumber">
                     <Input />
                 </Form.Item> */}
-                        <Form.Item label="Tên nhân viên" name="employeeId" rules={[{ required: true, message: "Vui lòng chọn nhân viên!" }]}>
+                        <Form.Item label={t("contract.employeeName")} name="employeeId" rules={[{ required: true, message: t("contract.employeeRequired") }]}>
                             <Select
                                 className="w-full"
-                                placeholder="Chọn nhân viên"
+                                placeholder={t("contract.selectEmployee")}
                                 options={employeeOptions}
                                 showSearch // cho phép gõ để lọc
                                 optionFilterProp="label"
@@ -198,51 +200,51 @@ export default function ContractAdd() {
                             />
                         </Form.Item>
                         <Form.Item
-                            label="Loại hợp đồng"
+                            label={t("contract.contractType")}
                             name="type"
-                            rules={[{ required: true, message: "Chọn loại hợp đồng!" }]}
+                            rules={[{ required: true, message: t("contract.contractTypeRequired") }]}
                         >
                             <Select
-                                placeholder="Chọn loại hợp đồng"
+                                placeholder={t("contract.selectContractType")}
                                 options={[
-                                    { value: 0, label: "Full-time" },
-                                    { value: 1, label: "Part-time" },
-                                    { value: 2, label: "Thực tập sinh" },
-                                    { value: 3, label: "Thử việc" },
-                                    { value: 4, label: "Hợp đồng có thời hạn" },
-                                    { value: 5, label: "Hợp đồng có thời vụ" },
+                                    { value: 0, label: t("contract.type.fullTime") },
+                                    { value: 1, label: t("contract.type.partTime") },
+                                    { value: 2, label: t("contract.type.internLong") },
+                                    { value: 3, label: t("contract.type.probation") },
+                                    { value: 4, label: t("contract.type.fixedTermLong") },
+                                    { value: 5, label: t("contract.type.seasonalLong") },
                                 ]}
                             />
                         </Form.Item>
 
-                        <Form.Item label="Hình thức làm việc" name="workType" rules={[{ required: true, message: "Chọn hình thức làm việc!" }]}>
+                        <Form.Item label={t("contract.workType")} name="workType" rules={[{ required: true, message: t("contract.workTypeRequired") }]}>
                             <Select
                                 options={[
-                                    { value: 0, label: "Toàn thời gian" },
-                                    { value: 1, label: "Bán thời gian" },
-                                    { value: 2, label: "Từ xa" },
-                                    { value: 3, label: "Làm việc kết hợp (Hybrid)" },
+                                    { value: 0, label: t("contract.type.fullTime") },
+                                    { value: 1, label: t("contract.type.partTime") },
+                                    { value: 2, label: t("contract.work.remote") },
+                                    { value: 3, label: t("contract.work.hybrid") },
                                 ]}
                             />
                         </Form.Item>
 
-                        <Form.Item label="Ngày bắt đầu" name="startDate" rules={[{ required: true, message: "Chọn ngày bắt đầu!" }]}>
+                        <Form.Item label={t("contract.startDate")} name="startDate" rules={[{ required: true, message: t("contract.startDateRequired") }]}>
                             <DatePicker format="DD/MM/YYYY" className="w-full" />
                         </Form.Item>
-                        <Form.Item label="Ngày ký" name="signedDate" rules={[{ required: true, message: "Chọn ngày ký!" }]}>
+                        <Form.Item label={t("contract.signedDate")} name="signedDate" rules={[{ required: true, message: t("contract.signedDateRequired") }]}>
                             <DatePicker format="DD/MM/YYYY" className="w-full" />
                         </Form.Item>
-                        <Form.Item label="Ngày kết thúc" name="endDate" rules={[{ required: true, message: "Chọn ngày kết thúc!" }]}>
+                        <Form.Item label={t("contract.endDate")} name="endDate" rules={[{ required: true, message: t("contract.endDateRequired") }]}>
                             <DatePicker format="DD/MM/YYYY" className="w-full" />
                         </Form.Item>
                     </Splitter.Panel>
 
                     <Splitter.Panel style={{ padding: "0 16px" }}>
-                        <Form.Item label="Lương cơ bản" name="basicSalary" rules={[{ required: true, message: "Vui lòng chọn mức lương cơ bản!" }]}>
+                        <Form.Item label={t("contract.basicSalary")} name="basicSalary" rules={[{ required: true, message: t("contract.basicSalaryRequired") }]}>
                             {/* <Input type="number" /> */}
                             <Select
                                 className="w-full"
-                                placeholder="Chọn mức lương cơ bản"
+                                placeholder={t("contract.selectBasicSalary")}
                                 options={[1000000, 5000000, 10000000, 15000000, 20000000, 25000000, 30000000].map((num) => ({
                                     value: num,
                                     label: `${num.toLocaleString("vi-VN")} đ`,
@@ -256,9 +258,9 @@ export default function ContractAdd() {
                             />
                         </Form.Item>
 
-                        <Form.Item label="Lương bảo hiểm" name="insuranceSalary" rules={[{ required: true, message: "Chọn lương đóng bảo hiểm!" }]}>
+                        <Form.Item label={t("contract.insuranceSalary")} name="insuranceSalary" rules={[{ required: true, message: t("contract.insuranceSalaryRequired") }]}>
                             <Select
-                                placeholder="Chọn mức lương đóng bảo hiểm"
+                                placeholder={t("contract.selectInsuranceSalary")}
                                 options={[1000000, 5000000, 10000000, 15000000, 20000000, 25000000, 30000000].map((num) => ({
                                     value: num,
                                     label: `${num.toLocaleString("vi-VN")} đ`,
@@ -268,10 +270,10 @@ export default function ContractAdd() {
                             />
                         </Form.Item>
 
-                        <Form.Item label="Người đại diện ký hợp đồng" name="representativeId">
+                        <Form.Item label={t("contract.representativeSigner")} name="representativeId">
                             <Select
                                 className="w-full"
-                                placeholder="Chọn người đại diện"
+                                placeholder={t("contract.selectRepresentative")}
                                 options={employeeAllowedOptions}
                                 showSearch // cho phép gõ để lọc
                                 optionFilterProp="label"
@@ -295,22 +297,22 @@ export default function ContractAdd() {
                             />
                         </Form.Item>
 
-                        <Form.Item label="Trạng thái" name="status">
+                        <Form.Item label={t("common.status")} name="status">
                             <Select
                                 options={[
-                                    { value: 0, label: "Hiệu lực" },
-                                    { value: 1, label: "Hết hạn" },
-                                    { value: 2, label: "Đã chấm dứt" },
-                                    { value: 3, label: "Bản nháp" },
+                                    { value: 0, label: t("contract.statusLabel.active") },
+                                    { value: 1, label: t("contract.statusLabel.expired") },
+                                    { value: 2, label: t("contract.statusLabel.terminated") },
+                                    { value: 3, label: t("contract.statusLabel.draft") },
                                 ]}
                             />
                         </Form.Item>
 
-                        <Form.Item label="File hợp đồng" name="attachmentUrl">
-                            <Input placeholder="Nhập link hoặc tên file (nếu có)" />
+                        <Form.Item label={t("contract.attachment")} name="attachmentUrl">
+                            <Input placeholder={t("contract.attachmentPlaceholder")} />
                         </Form.Item>
 
-                        <Form.Item label="Ghi chú" name="notes">
+                        <Form.Item label={t("common.note")} name="notes">
                             <Input.TextArea rows={3} />
                         </Form.Item>
 
@@ -324,20 +326,20 @@ export default function ContractAdd() {
                                 paddingTop: 12,
                             }}
                         >
-                            <Form.Item label="Chủ đề hợp đồng" style={{ flex: 1 }}>
+                            <Form.Item label={t("contract.paperTheme")} style={{ flex: 1 }}>
                                 <Select
                                     size="small"
                                     value={themeContract}
                                     onChange={(value) => setThemeContract(value)}
                                     options={[
-                                        { value: "classic", label: "Cổ điển" },
-                                        { value: "light", label: "Sáng" },
-                                        { value: "dark", label: "Tối" },
+                                        { value: "classic", label: t("contract.paper.classic") },
+                                        { value: "light", label: t("contract.paper.light") },
+                                        { value: "dark", label: t("contract.paper.dark") },
                                     ]}
                                 />
                             </Form.Item>
 
-                            <Form.Item label="Phông chữ" style={{ flex: 1 }}>
+                            <Form.Item label={t("contract.font")} style={{ flex: 1 }}>
                                 <Select
                                     size="small"
                                     value={fontContract}

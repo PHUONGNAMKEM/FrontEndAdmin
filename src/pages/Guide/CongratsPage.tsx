@@ -1,18 +1,20 @@
+import { useTranslation } from "react-i18next";
 import { Button, message, Result } from "antd"
 import { Link } from "react-router-dom";
 
 export const CongratsPage = () => {
+    const { t } = useTranslation();
     return (
         <div>
             <Result
                 className="text-[var(--text-color)]"
                 status="success"
-                title={<span className="text-[var(--text-color)]">Chúc mừng ! Đã đổi mật khẩu thành công</span>}
-                subTitle={<span className="text-[var(--text-color)]">Hiện tại giao diện WEB không hỗ trợ cho nhân viên. Vui lòng follow tài liệu sau để truy cập app di động:
+                title={<span className="text-[var(--text-color)]">{t("guide.congratsTitle")}</span>}
+                subTitle={<span className="text-[var(--text-color)]">{t("guide.congratsSub")}
                     {/* <a href="https://huongdantruycap.mobile">https://huongdantruycap.mobile</a> */}
                 </span>}
                 extra={[
-                    <Button type="primary" key="console" onClick={() => message.info('Thực hiện theo hướng dẫn bên dưới để truy cập app di động')}>
+                    <Button type="primary" key="console" onClick={() => message.info(t("guide.followInfo"))}>
                         Follow up
                     </Button>,
                 ]}
@@ -22,21 +24,21 @@ export const CongratsPage = () => {
                 <div>
                     {/* <p>Bước 1: Truy cập vào đường link: {<Link to="https://huongdantruycap.mobile">https://huongdantruycap.mobile</Link>}</p> */}
                     <div className="max-w-md mx-auto">
-                        <div className="p-5 mb-2 bg-white border shadow-sm rounded-2xl border-slate-200">
+                        <div className="p-5 mb-2 bg-[var(--surface)] border shadow-sm rounded-2xl border-[var(--border-default)]">
                             <div className="flex items-start gap-3">
 
                                 <div className="flex-1">
-                                    <p className="text-base font-semibold text-slate-900">
-                                        Bước 1: Quét QR code
+                                    <p className="text-base font-semibold text-[var(--text-color)]">
+                                        {t("guide.step1")}
                                     </p>
-                                    <p className="mt-1 text-sm text-slate-500">
-                                        Dùng camera điện thoại hoặc Zalo để quét.
+                                    <p className="mt-1 text-sm text-[var(--text-muted)]">
+                                        {t("guide.step1Desc")}
                                     </p>
                                 </div>
                             </div>
 
                             <div className="flex justify-center mt-4">
-                                <div className="p-4 rounded-xl bg-slate-50 ring-1 ring-slate-200">
+                                <div className="p-4 rounded-xl bg-[var(--surface-muted)] ring-1 ring-[var(--border-default)]">
                                     <img
                                         className="object-contain w-56 h-56 rounded-lg"
                                         src="/images/qrMobile.jpg"
@@ -46,23 +48,23 @@ export const CongratsPage = () => {
                                 </div>
                             </div>
 
-                            <div className="mt-4 text-xs text-center text-slate-500">
-                                Nếu không quét được, hãy tăng độ sáng màn hình hoặc phóng to QR.
+                            <div className="mt-4 text-xs text-center text-[var(--text-muted)]">
+                                {t("guide.scanTip")}
                             </div>
                         </div>
                     </div>
                     <p className="text-base font-semibold text-[var(--text-color)]">
-                        Bước 2: Đăng nhập tài khoản nhân viên của bạn
+                        {t("guide.step2")}
                     </p>
                     <p className="text-base font-semibold text-[var(--text-color)]">
-                        Bước 3: Tận hưởng công việc theo phong cách riêng của bạn
+                        {t("guide.step3")}
                     </p>
                 </div>
             </div>
             <div>
                 <img src="/images/Overcome-bro.svg" alt="" className="w-[40%] m-auto mt-10" />
                 <p className="text-base font-semibold text-[var(--text-color)] text-center">
-                    Chúc bạn thành công !
+                    {t("guide.goodLuck")}
                 </p>
             </div>
         </div>

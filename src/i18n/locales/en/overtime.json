@@ -1,0 +1,16 @@
+{
+  "total": "Total OT records:",
+  "hours": "Hours",
+  "rate": "Rate",
+  "updateSuccess": "OT updated successfully!",
+  "deleteSuccess": "OT deleted successfully!",
+  "deleteFailed": "Failed to delete OT!",
+  "createSuccess": "OT added successfully!",
+  "createFailed": "Failed to add OT!",
+  "searchPlaceholder": "Search OT...",
+  "deleteConfirm": "Delete this OT record?",
+  "selectHint": "Select an OT record to view details.",
+  "addTitle": "Add new OT",
+  "selectDate": "Select a date",
+  "overtimeHours": "Overtime hours"
+}

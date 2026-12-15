@@ -8,10 +8,14 @@ import { loginAPI } from "src/services/api.services";
 import { startConnection } from "src/services/signalr";
 import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
 import { Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import LanguageToggle from "@components/theme/LanguageToggle";
+import ThemeToggle from "@components/theme/ThemeToggle";
 
 const LoginPage = () => {
 
     const [form] = Form.useForm();
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const { setUser } = useContext(AuthContext);
@@ -25,7 +29,7 @@ const LoginPage = () => {
         console.log(">>> check password", values.password);
 
         if (res.data) {
-            message.success("Login successfully");
+            message.success(t("login.success"));
             setIsLoading(false);
             localStorage.setItem("access_token", res.data.access_token);
             localStorage.setItem("refresh_token", res.data.refresh_token);
@@ -51,8 +55,8 @@ const LoginPage = () => {
         }
         else {
             notification.error({
-                message: "Error Login",
-                description: JSON.stringify(res.message || "Unknown error")
+                message: t("login.error"),
+                description: JSON.stringify(res.message || t("login.unknownError"))
             })
         }
         setIsLoading(false);
@@ -60,6 +64,10 @@ const LoginPage = () => {
 
     return (
         <>
+            <div className="fixed z-10 flex gap-2 top-4 right-4">
+                <LanguageToggle />
+                <ThemeToggle />
+            </div>
             <Row justify={"center"} align="middle" style={{ minHeight: "100vh" }} >
 
                 <Col xs={24} sm={24} md={16} lg={8} style={{ padding: "0 10px" }}>
@@ -86,10 +94,10 @@ const LoginPage = () => {
                         style={{ margin: "10px" }}
                     >
 
-                        <h2 style={{ margin: "10px 0", textAlign: "left", }} className="text-6xl font-bold w-[70%]">Holla, Welcome Back</h2>
+                        <h2 style={{ margin: "10px 0", textAlign: "left", }} className="text-6xl font-bold w-[70%]">{t("login.title")}</h2>
                         <div className="w-full h-5"></div>
 
-                        <h2 style={{ margin: "10px 0", textAlign: "left", }} className="text-xl text-neutral-500">Hello, welcome back to your special place!</h2>
+                        <h2 style={{ margin: "10px 0", textAlign: "left", }} className="text-xl text-[var(--text-muted)]">{t("login.subtitle")}</h2>
 
                         <div className="w-full h-20"></div>
 
@@ -110,12 +118,12 @@ const LoginPage = () => {
                                 <Input />
                             </Form.Item> */}
                         <Form.Item
-                            label="FullName"
+                            label={t("login.username")}
                             name="username"
                             rules={[
                                 {
                                     required: true,
-                                    message: 'Please input your full name!'
+                                    message: t("login.usernameRequired")
                                 },
                             ]}
                         >
@@ -123,12 +131,12 @@ const LoginPage = () => {
                         </Form.Item>
 
                         <Form.Item
-                            label="Password"
+                            label={t("login.password")}
                             name="password"
                             rules={[
                                 {
                                     required: true,
-                                    message: 'Please input your password!'
+                                    message: t("login.passwordRequired")
                                 },
                             ]}
                         >
@@ -140,8 +148,8 @@ const LoginPage = () => {
                         </Form.Item>
 
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <Button loading={isLoading} type="primary" onClick={() => form.submit()}>Login</Button>
-                            <Link to="/" style={{ display: "flex", alignItems: "center" }}>Go to homepage
+                            <Button loading={isLoading} type="primary" onClick={() => form.submit()}>{t("login.submit")}</Button>
+                            <Link to="/" style={{ display: "flex", alignItems: "center" }}>{t("login.goHome")}
                                 <ArrowRightOutlined style={{ margin: "0 5px" }} />
                             </Link>
                         </div>
@@ -154,8 +162,8 @@ const LoginPage = () => {
                             <Link to="/register" style={{ marginLeft: 4 }}>Register here</Link>
                         </div> */}
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        <span>Forgot Password? </span>
-                        <Link to="/reset-password" style={{ marginLeft: 4 }}>Reset password here</Link>
+                        <span>{t("login.forgot")} </span>
+                        <Link to="/reset-password" style={{ marginLeft: 4 }}>{t("login.resetHere")}</Link>
                     </div>
                     {/* </fieldset> */}
                 </Col>

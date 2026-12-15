@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import {
@@ -73,7 +74,7 @@ export const useOvertimeStore = create<OvertimeStore>((set, get) => ({
                 set({ overtimes: get().overtimes.filter((e) => e.id !== id) });
             }
             else {
-                const message = res.data?.message || res.message || "Xóa OT thất bại";
+                const message = res.data?.message || res.message || i18n.t("common.deleteFailed");
                 throw new Error(message);
             }
         } catch (err) {

@@ -11,31 +11,29 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-    const [theme, setThemeState] = useState<Theme>('light');
+// Đọc theme ngay lúc khởi tạo (không đợi useEffect) để tránh nháy trắng khi tải trang.
+// Ưu tiên lựa chọn đã lưu, nếu chưa có thì theo hệ điều hành (prefers-color-scheme).
+const getInitialTheme = (): Theme => {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
 
-    const applyTheme = (newTheme: Theme) => {
-        setThemeState(newTheme);
-        localStorage.setItem('theme', newTheme);
-        // document.documentElement.classList.toggle("dark", newTheme === "dark");
-        document.documentElement.setAttribute('data-theme', newTheme);
-    }
+export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
+    const [theme, setThemeState] = useState<Theme>(getInitialTheme);
 
     useEffect(() => {
-        const saved = localStorage.getItem('theme') as Theme | null;
-        const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        // kiểm tra hệ điều hành có dùng dark mode hay ko window.matchMedia('(perfers-color-scheme: dark)')
-        // nó trả về một MediaQueryList, có thuộc tính .matches, trả về true nếu đang dùng dark mode, false
-        const initialTheme = saved || system;
-        applyTheme(initialTheme);
-    }, []);
+        localStorage.setItem('theme', theme);
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+    }, [theme]);
 
     const toggleTheme = () => {
-        applyTheme(theme === 'light' ? 'dark' : 'light');
+        setThemeState(prev => (prev === 'light' ? 'dark' : 'light'));
     }
 
     return (
-        <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: applyTheme }}>
+        <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: setThemeState }}>
             {children}
         </ThemeContext.Provider>
     );

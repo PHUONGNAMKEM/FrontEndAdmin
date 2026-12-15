@@ -1,0 +1,12 @@
+{
+  "logoutSuccess": "Logged out successfully",
+  "logoutFailed": "Logout failed",
+  "login": "Login",
+  "greeting": "Hi {{name}}",
+  "home": "Home",
+  "notification": "Notifications",
+  "notificationHistory": "Notification history",
+  "unreadNotifications": "Unread employee notifications",
+  "loggingOut": "Logging out...",
+  "logout": "Logout"
+}

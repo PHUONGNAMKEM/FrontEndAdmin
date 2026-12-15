@@ -1,0 +1,21 @@
+{
+  "total": "Tổng số phòng ban:",
+  "updateSuccess": "Cập nhật phòng ban thành công!",
+  "updateFailed": "Cập nhật phòng ban thất bại!",
+  "deleteSuccess": "Xóa phòng ban thành công!",
+  "deleteFailed": "Xóa phòng ban thất bại!",
+  "createSuccess": "Thêm phòng ban thành công!",
+  "createFailed": "Thêm phòng ban thất bại!",
+  "name": "Tên phòng ban",
+  "manager": "Trưởng phòng",
+  "searchPlaceholder": "Tìm kiếm phòng ban...",
+  "add": "Thêm phòng ban",
+  "deleteTitle": "Xóa phòng ban",
+  "deleteConfirm": "Bạn chắc chắn muốn xóa phòng ban này?",
+  "selectManager": "Chọn trưởng phòng",
+  "exportAttendance": "Xuất danh sách chấm công hôm nay ra file Excel",
+  "exportRewardPenalty": "Xuất danh sách khen thưởng / kỷ luật hôm nay ra file Excel",
+  "selectHint": "Chọn một phòng ban để xem chi tiết.",
+  "addTitle": "Thêm phòng ban mới",
+  "employeesCount": "{{count}} nhân viên"
+}

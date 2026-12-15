@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import {
     Table, Space, Button, Input, Card, Descriptions, List, Typography, message, Dropdown, Pagination, Popconfirm, Modal, Form, notification, Avatar,
@@ -19,6 +20,7 @@ import { Position } from "src/types/position/Position";
 const { Title } = Typography;
 
 export const PositionPage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedPos, setSelectedPos] = useState<Position | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -67,12 +69,12 @@ export const PositionPage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số chức vụ: <span>{meta?.total || 0}</span>
+                    {t("position.total")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     // Toggle edit
     const handleEditToggle = () => {
@@ -100,13 +102,13 @@ export const PositionPage = () => {
         });
 
         if (Object.keys(changedFields).length === 0) {
-            message.info("Không có thay đổi nào để cập nhật.");
+            message.info(t("common.noChanges"));
             return;
         }
 
         try {
             await updatePosition!(selectedPos.id!, changedFields);
-            notification.success({ message: "Cập nhật chức vụ thành công!" });
+            notification.success({ message: t("position.updateSuccess") });
 
             setSelectedPos((prev) => (prev ? { ...prev, ...changedFields } : prev));
             setIsEditing(false);
@@ -114,8 +116,8 @@ export const PositionPage = () => {
         } catch (err) {
             console.error("Update position failed:", err);
             notification.error({
-                message: "Cập nhật chức vụ thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("position.updateFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
@@ -125,14 +127,14 @@ export const PositionPage = () => {
         if (!selectedPos?.id) return;
         try {
             await deletePosition!(selectedPos.id);
-            notification.success({ message: "Xóa chức vụ thành công!" });
+            notification.success({ message: t("position.deleteSuccess") });
             setSelectedPos(null);
             fetchPosition(currentPage, currentSize);
         } catch (err) {
             console.error("Delete position failed:", err);
             notification.error({
-                message: "Xóa chức vụ thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("position.deleteFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
@@ -142,32 +144,32 @@ export const PositionPage = () => {
         try {
             const values = await form.validateFields();
             await addPosition!(values);
-            notification.success({ message: "Thêm chức vụ thành công!" });
+            notification.success({ message: t("position.createSuccess") });
             setModalOpen(false);
             form.resetFields();
             fetchPosition(currentPage, currentSize);
         } catch (err) {
             notification.error({
-                message: "Thêm chức vụ thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("position.createFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
 
     const columns = [
         {
-            title: "Tên chức vụ",
+            title: t("position.name"),
             dataIndex: "name",
             key: "name",
         },
         {
-            title: "Cấp bậc",
+            title: t("position.level"),
             dataIndex: "level",
             key: "level",
             ellipsis: true,
         },
         {
-            title: "Số lượng nhân viên",
+            title: t("common.employeeCount"),
             dataIndex: "employeesCount",
             key: "employeesCount",
         },
@@ -194,7 +196,7 @@ export const PositionPage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== HEADER TOOLBAR ===== */}
             <div
                 style={{
@@ -206,7 +208,7 @@ export const PositionPage = () => {
             >
                 <div className="flex items-center">
                     <Input
-                        placeholder="Tìm kiếm chức vụ trong công ty..."
+                        placeholder={t("position.searchPlaceholder")}
                         prefix={<IconWrapper Icon={Search} />}
                         style={{ width: 320 }}
                         value={searchText}
@@ -234,13 +236,13 @@ export const PositionPage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm chức vụ
+                        {t("position.add")}
                     </Button>
                     <Dropdown
                         menu={{
                             items: [
-                                { key: "1", label: "Tùy chọn 1" },
-                                { key: "2", label: "Tùy chọn 2" },
+                                { key: "1", label: t("common.option1") },
+                                { key: "2", label: t("common.option2") },
                             ],
                         }}
                     >
@@ -283,7 +285,7 @@ export const PositionPage = () => {
                                     style={{
                                         cursor: "pointer",
                                         background:
-                                            selectedPos?.id === item.id ? "#e6f4ff" : "transparent",
+                                            selectedPos?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
                                     }}
@@ -323,19 +325,19 @@ export const PositionPage = () => {
                                             onClick={handleEditToggle}
                                         />
                                         <Popconfirm
-                                            title="Xóa chức vụ"
-                                            description="Bạn chắc chắn muốn xóa chức vụ này?"
+                                            title={t("position.deleteTitle")}
+                                            description={t("position.deleteConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button danger icon={<DeleteOutlined />}>
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
 
                                 <Descriptions bordered column={1} size="middle">
-                                    <Descriptions.Item label="Cấp bậc">
+                                    <Descriptions.Item label={t("position.level")}>
                                         {isEditing ? (
                                             <Input
                                                 value={editedPos?.level}
@@ -347,7 +349,7 @@ export const PositionPage = () => {
                                             selectedPos.level
                                         )}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Số nhân viên">
+                                    <Descriptions.Item label={t("position.employeesShort")}>
                                         {selectedPos.employeesCount || "—"}
                                     </Descriptions.Item>
                                 </Descriptions>
@@ -359,7 +361,7 @@ export const PositionPage = () => {
                                             icon={<Ban size={16} />}
                                             onClick={handleCancel}
                                         >
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
                                         <Button
                                             className="ml-4"
@@ -367,13 +369,13 @@ export const PositionPage = () => {
                                             icon={<Check size={16} />}
                                             onClick={handleUpdate}
                                         >
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn một chức vụ để xem chi tiết.</p>
+                            <p>{t("position.selectHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -381,22 +383,22 @@ export const PositionPage = () => {
 
             {/* MODAL THÊM MỚI */}
             <Modal
-                title="Thêm chức vụ mới"
+                title={t("position.addTitle")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form form={form} layout="vertical">
                     <Form.Item
-                        label="Tên chức vụ"
+                        label={t("position.name")}
                         name="name"
-                        rules={[{ required: true, message: "Vui lòng nhập tên!" }]}
+                        rules={[{ required: true, message: t("common.nameRequired") }]}
                     >
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Cấp bậc" name="level">
+                    <Form.Item label={t("position.level")} name="level">
                         <Input />
                     </Form.Item>
                 </Form>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import {
     Table,
@@ -40,6 +41,7 @@ import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
 const { Title } = Typography;
 
 export const ContractPage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedContract, setSelectedContract] = useState<Contract | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -83,12 +85,12 @@ export const ContractPage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số hợp đồng: <span>{meta?.total || 0}</span>
+                    {t("contract.total")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     // ==================== CRUD ====================
 
@@ -119,21 +121,21 @@ export const ContractPage = () => {
         });
 
         if (Object.keys(changedFields).length === 0) {
-            message.info("Không có thay đổi nào để cập nhật.");
+            message.info(t("common.noChanges"));
             return;
         }
 
         try {
             await updateContract!(selectedContract.id!, changedFields);
-            notification.success({ message: "Cập nhật hợp đồng thành công!" });
+            notification.success({ message: t("contract.updateSuccess") });
             setSelectedContract((prev) => (prev ? { ...prev, ...changedFields } : prev));
             setIsEditing(false);
             fetchContract(currentPage, currentSize);
         } catch (err: any) {
             console.error("Update contract failed:", err);
             notification.error({
-                message: "Cập nhật hợp đồng thất bại!",
-                description: err?.message || "Vui lòng thử lại.",
+                message: t("contract.updateFailed"),
+                description: err?.message || t("common.tryAgain"),
             });
         }
     };
@@ -142,14 +144,14 @@ export const ContractPage = () => {
         if (!selectedContract?.id) return;
         try {
             await deleteContract!(selectedContract.id);
-            notification.success({ message: "Xóa hợp đồng thành công!" });
+            notification.success({ message: t("contract.deleteSuccess") });
             setSelectedContract(null);
             fetchContract(currentPage, currentSize);
         } catch (err: any) {
             console.error("Delete contract failed:", err);
             notification.error({
-                message: "Xóa hợp đồng thất bại!",
-                description: err?.message || "Vui lòng thử lại.",
+                message: t("contract.deleteFailed"),
+                description: err?.message || t("common.tryAgain"),
             });
         }
     };
@@ -158,44 +160,44 @@ export const ContractPage = () => {
 
     const columns = [
         {
-            title: "Mã hợp đồng",
+            title: t("contract.code"),
             dataIndex: "contractNumber",
             key: "contractNumber",
         },
         {
-            title: "Tiêu đề",
+            title: t("contract.title"),
             dataIndex: "title",
             key: "title",
             ellipsis: true,
         },
         {
-            title: "Tên nhân viên",
+            title: t("contract.employeeName"),
             dataIndex: "employeeName",
             key: "employeeName",
         },
         {
-            title: "Lương cơ bản",
+            title: t("contract.basicSalary"),
             dataIndex: "basicSalary",
             key: "basicSalary",
             render: (value: number) => value?.toLocaleString("vi-VN") + " đ",
         },
         {
-            title: "Ngày bắt đầu",
+            title: t("contract.startDate"),
             dataIndex: "startDate",
             key: "startDate",
             render: (text: string) => dayjs(text).format("DD/MM/YYYY"),
         },
         {
-            title: "Ngày kết thúc",
+            title: t("contract.endDate"),
             dataIndex: "endDate",
             key: "endDate",
             render: (text: string) => dayjs(text).format("DD/MM/YYYY"),
         },
         {
-            title: "Trạng thái",
+            title: t("common.status"),
             dataIndex: "status",
             key: "status",
-            render: (value: number) => value === 0 ? <Tag color="green">Hiệu lực</Tag> : value === 1 ? <Tag color="red">Hết hạn</Tag> : value === 2 ? <Tag color="volcano">Đã chấm dứt</Tag> : <Tag color="blue">Bản nháp</Tag>
+            render: (value: number) => value === 0 ? <Tag color="green">{t("contract.statusLabel.active")}</Tag> : value === 1 ? <Tag color="red">{t("contract.statusLabel.expired")}</Tag> : value === 2 ? <Tag color="volcano">{t("contract.statusLabel.terminated")}</Tag> : <Tag color="blue">{t("contract.statusLabel.draft")}</Tag>
 
         },
     ];
@@ -240,7 +242,7 @@ export const ContractPage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== TOOLBAR ===== */}
             <div
                 style={{
@@ -252,7 +254,7 @@ export const ContractPage = () => {
             >
                 <div className="flex items-center">
                     <Input
-                        placeholder="Tìm kiếm hợp đồng..."
+                        placeholder={t("contract.searchPlaceholder")}
                         prefix={<SearchOutlined />}
                         style={{ width: 280, marginRight: "20px" }}
                         value={searchText}
@@ -281,12 +283,12 @@ export const ContractPage = () => {
                         icon={<PlusOutlined />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm hợp đồng
+                        {t("contract.add")}
                     </Button>
                     <Dropdown
                         menu={{
                             items: [
-                                { key: "1", label: <Link to="/contract/expiring">Những hợp đồng sẽ hết hạn sau 30 ngày</Link> },
+                                { key: "1", label: <Link to="/contract/expiring">{t("contract.expiringIn30")}</Link> },
                                 // { key: "2", label: "Xuất Excel" },
                                 // { key: "3", label: "Báo cáo" },
                             ],
@@ -332,7 +334,7 @@ export const ContractPage = () => {
                                         cursor: "pointer",
                                         background:
                                             selectedContract?.id === item.id
-                                                ? "#e6f4ff"
+                                                ? "var(--surface-selected)"
                                                 : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
@@ -395,8 +397,8 @@ export const ContractPage = () => {
                                             onClick={handleEditToggle}
                                         />
                                         <Popconfirm
-                                            title="Xóa hợp đồng"
-                                            description="Bạn chắc chắn muốn chấm dứt hợp đồng này?"
+                                            title={t("contract.deleteTitle")}
+                                            description={t("contract.terminateConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button
@@ -404,18 +406,18 @@ export const ContractPage = () => {
                                                 iconPosition="end"
                                                 icon={<DeleteOutlined />}
                                             >
-                                                Chấm dứt hợp đồng
+                                                {t("contract.terminate")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
 
                                 <Descriptions bordered column={1} size="middle">
-                                    <Descriptions.Item label="Mã hợp đồng">
+                                    <Descriptions.Item label={t("contract.code")}>
                                         {selectedContract.contractNumber}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Loại hợp đồng">
+                                    <Descriptions.Item label={t("contract.contractType")}>
                                         {isEditing ? (
                                             // <Input.TextArea
                                             //     value={editedDept?.managerName}
@@ -453,20 +455,20 @@ export const ContractPage = () => {
                                                 onChange={(value) => handleChange("type", value)}
                                                 className="w-full"
                                                 options={[
-                                                    { value: 0, label: "Full-Time" },
-                                                    { value: 1, label: "Part-Time" },
-                                                    { value: 2, label: "Thực tập" },
-                                                    { value: 3, label: "Thử việc" },
-                                                    { value: 4, label: "Có thời hạn" },
-                                                    { value: 5, label: "Thời vụ" },
+                                                    { value: 0, label: t("contract.type.fullTime") },
+                                                    { value: 1, label: t("contract.type.partTime") },
+                                                    { value: 2, label: t("contract.type.intern") },
+                                                    { value: 3, label: t("contract.type.probation") },
+                                                    { value: 4, label: t("contract.type.fixedTerm") },
+                                                    { value: 5, label: t("contract.type.seasonal") },
                                                 ]}
                                             />
                                         ) : (
-                                            selectedContract.type === 0 ? "Full-Time" : selectedContract.type === 1 ? "Part-Time" : selectedContract.type === 2 ? "Thực tập" : selectedContract.type === 3 ? "Thử việc" : selectedContract.type === 4 ? "Có thời hạn" : "Thời vụ"
+                                            selectedContract.type === 0 ? t("contract.type.fullTime") : selectedContract.type === 1 ? t("contract.type.partTime") : selectedContract.type === 2 ? t("contract.type.intern") : selectedContract.type === 3 ? t("contract.type.probation") : selectedContract.type === 4 ? t("contract.type.fixedTerm") : t("contract.type.seasonal")
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Tên nhân viên">
+                                    <Descriptions.Item label={t("contract.employeeName")}>
                                         {isEditing ? (
                                             <Input
                                                 value={editedContract?.employeeName}
@@ -482,7 +484,7 @@ export const ContractPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Ngày ký">
+                                    <Descriptions.Item label={t("contract.signedDate")}>
                                         {/* {isEditing ? (
                                             <DatePicker
                                                 value={dayjs(
@@ -504,11 +506,11 @@ export const ContractPage = () => {
                                         {dayjs(selectedContract.signedDate).format("DD/MM/YYYY")}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Ngày bắt đầu">
+                                    <Descriptions.Item label={t("contract.startDate")}>
                                         {dayjs(selectedContract.startDate).format("DD/MM/YYYY")}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Ngày kết thúc">
+                                    <Descriptions.Item label={t("contract.endDate")}>
                                         {isEditing ? (
                                             <DatePicker
                                                 value={dayjs(editedContract?.endDate)}
@@ -522,7 +524,7 @@ export const ContractPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Lương cơ bản">
+                                    <Descriptions.Item label={t("contract.basicSalary")}>
                                         {/* {selectedContract.basicSalary.toLocaleString(
                                             "vi-VN"
                                         )}{" "}
@@ -530,7 +532,7 @@ export const ContractPage = () => {
                                         {isEditing ? (
                                             <Select
                                                 className="w-full"
-                                                placeholder="Chọn mức lương cơ bản"
+                                                placeholder={t("contract.selectBasicSalary")}
                                                 options={[1000000, 5000000, 10000000, 15000000, 20000000, 25000000, 30000000].map((num) => ({
                                                     value: num,
                                                     label: `${num.toLocaleString("vi-VN")} đ`,
@@ -548,7 +550,7 @@ export const ContractPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Người đại diện">
+                                    <Descriptions.Item label={t("contract.representative")}>
                                         {isEditing ? (
                                             // <Input.TextArea
                                             //     value={editedDept?.managerName}
@@ -562,7 +564,7 @@ export const ContractPage = () => {
                                             <Select
                                                 value={editedContract?.representativeId}
                                                 className="w-full"
-                                                placeholder="Chọn người đại diện"
+                                                placeholder={t("contract.selectRepresentative")}
                                                 options={employeeOptions}
                                                 showSearch // cho phép gõ để lọc    
                                                 optionFilterProp="label"
@@ -588,7 +590,7 @@ export const ContractPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Ghi chú">
+                                    <Descriptions.Item label={t("common.note")}>
                                         {isEditing ? (
                                             <Input.TextArea
                                                 value={editedContract?.notes}
@@ -605,7 +607,7 @@ export const ContractPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Trạng thái">
+                                    <Descriptions.Item label={t("common.status")}>
                                         {isEditing ? (
                                             // <Input.TextArea
                                             //     value={editedContract?.status}
@@ -622,15 +624,15 @@ export const ContractPage = () => {
                                                 onChange={(value) => handleChange("status", value)}
                                                 style={{ width: "100%" }}
                                             >
-                                                <Select.Option value={0}>Đang có hiệu lực</Select.Option>
-                                                <Select.Option value={1}>Hết hạn</Select.Option>
-                                                <Select.Option value={2}>Đã chấm dứt</Select.Option>
-                                                <Select.Option value={3}>Bản nháp</Select.Option>
+                                                <Select.Option value={0}>{t("contract.statusLabel.activeLong")}</Select.Option>
+                                                <Select.Option value={1}>{t("contract.statusLabel.expired")}</Select.Option>
+                                                <Select.Option value={2}>{t("contract.statusLabel.terminated")}</Select.Option>
+                                                <Select.Option value={3}>{t("contract.statusLabel.draft")}</Select.Option>
                                             </Select>
 
 
                                         ) : (
-                                            selectedContract.status === 0 ? <Tag color="green">Đang có hiệu lực</Tag> : selectedContract.status === 1 ? <Tag color="red">Hết hạn</Tag> : selectedContract.status === 2 ? <Tag color="volcano">Đã chấm dứt</Tag> : <Tag color="blue">Bản nháp</Tag>
+                                            selectedContract.status === 0 ? <Tag color="green">{t("contract.statusLabel.activeLong")}</Tag> : selectedContract.status === 1 ? <Tag color="red">{t("contract.statusLabel.expired")}</Tag> : selectedContract.status === 2 ? <Tag color="volcano">{t("contract.statusLabel.terminated")}</Tag> : <Tag color="blue">{t("contract.statusLabel.draft")}</Tag>
                                         )}
                                     </Descriptions.Item>
                                 </Descriptions>
@@ -642,7 +644,7 @@ export const ContractPage = () => {
                                             icon={<Ban size={16} />}
                                             onClick={handleCancel}
                                         >
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
                                         <Button
                                             className="ml-4"
@@ -650,13 +652,13 @@ export const ContractPage = () => {
                                             icon={<Check size={16} />}
                                             onClick={handleUpdate}
                                         >
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn một hợp đồng để xem chi tiết.</p>
+                            <p>{t("contract.selectHint")}</p>
                         )}
                     </Card>
                 </div>

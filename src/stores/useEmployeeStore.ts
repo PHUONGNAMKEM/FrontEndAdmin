@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { createEmployeeAPI, deleteEmployeeAPI, fetchEmployeeAPI, fetchFilteredEmployeesAPI, updateEmployeeAPI } from "src/services/api.services";
 import { hubConnection, startConnection } from "src/services/signalr";
@@ -133,7 +134,7 @@ export const useEmployeeStore = create<EmployeeStore>((set, get) => {
                 }
                 // set({ employees: get().employees.filter((e) => e.id !== id), });
                 else {
-                    throw new Error(res.message || "Xóa nhân viên không thành công");
+                    throw new Error(res.message || i18n.t("common.deleteFailed"));
                 }
             } catch (err: any) {
                 console.error("Xóa nhân viên không thành công:", err);

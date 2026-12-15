@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import {
     Table,
@@ -31,6 +32,7 @@ import { useExcelStore } from "src/stores/report/excel";
 const { Title } = Typography;
 
 export const PayrollRunPage = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedRun, setSelectedRun] = useState<PayrollRun | null>(null);
@@ -61,12 +63,12 @@ export const PayrollRunPage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số kỳ lương: <span>{meta?.total || 0}</span>
+                    {t("payroll.total")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [meta?.total, setHeaderContent]);
+    }, [meta?.total, setHeaderContent, t]);
 
     // Edit toggle
     const handleEditToggle = () => {
@@ -87,15 +89,15 @@ export const PayrollRunPage = () => {
             const oldV = selectedRun[k as keyof PayrollRun];
             if (v !== oldV && v !== undefined) changed[k as keyof PayrollRun] = v;
         });
-        if (!Object.keys(changed).length) return message.info("Không có thay đổi.");
+        if (!Object.keys(changed).length) return message.info(t("payroll.noChanges"));
         try {
             await updatePayrollRun!(selectedRun.id, changed);
-            notification.success({ message: "Cập nhật kỳ lương thành công!" });
+            notification.success({ message: t("payroll.updateSuccess") });
             setSelectedRun((prev) => (prev ? { ...prev, ...changed } : prev));
             setIsEditing(false);
             fetchPayrollRuns(currentPage, currentSize);
         } catch (err) {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -103,11 +105,11 @@ export const PayrollRunPage = () => {
         if (!selectedRun) return;
         try {
             await deletePayrollRun!(selectedRun.id);
-            notification.success({ message: "Xóa kỳ lương thành công!" });
+            notification.success({ message: t("payroll.deleteSuccess") });
             setSelectedRun(null);
             fetchPayrollRuns(currentPage, currentSize);
         } catch {
-            notification.error({ message: "Xóa kỳ lương thất bại!" });
+            notification.error({ message: t("payroll.deleteFailed") });
         }
     };
 
@@ -115,21 +117,21 @@ export const PayrollRunPage = () => {
         try {
             const values = await form.validateFields();
             await createPayrollRun!(values);
-            notification.success({ message: "Tạo kỳ lương thành công!" });
+            notification.success({ message: t("payroll.createSuccess") });
             setModalOpen(false);
             form.resetFields();
             fetchPayrollRuns(currentPage, currentSize);
         } catch {
-            notification.error({ message: "Tạo kỳ lương thất bại!" });
+            notification.error({ message: t("payroll.createFailed") });
         }
     };
 
     const { downloadSalarySummary } = useExcelStore();
 
     const columns = [
-        { title: "Kỳ lương", dataIndex: "period", key: "period" },
+        { title: t("payroll.period"), dataIndex: "period", key: "period" },
         {
-            title: "Trạng thái",
+            title: t("common.status"),
             dataIndex: "status",
             key: "status",
             render: (status: PayrollRun["status"]) => {
@@ -138,20 +140,20 @@ export const PayrollRunPage = () => {
                     processed: "green",
                     locked: "volcano",
                 };
-                return <Tag color={colorMap[status] || "default"}>{status}</Tag>;
+                return <Tag color={colorMap[status] || "default"}>{t(`payroll.status.${status}`, { defaultValue: status })}</Tag>;
             },
         },
         {
-            title: "Xem chi tiết", dataIndex: "actions", key: "actions", render: (_: any, record: PayrollRun) => {
+            title: t("payroll.viewDetail"), dataIndex: "actions", key: "actions", render: (_: any, record: PayrollRun) => {
                 return <Button
                     onClick={() => navigate(`/salary/accept/payroll/run/${record.id}`)}
                     icon={<IconWrapper Icon={FastForward} className="!mt-2.5" />
                     }
-                >Chi tiết kỳ lương</Button>
+                >{t("payroll.periodDetail")}</Button>
             }
         },
         {
-            title: "Xuất file Excel", key: "export-batch-salary", render: (_: any, record: PayrollRun) => {
+            title: t("payroll.exportExcel"), key: "export-batch-salary", render: (_: any, record: PayrollRun) => {
                 return <Button
                     size="large"
                     icon={<IconWrapper Icon={FileDown} />}
@@ -160,7 +162,7 @@ export const PayrollRunPage = () => {
                         downloadSalarySummary(record.id);
                     }}
                 >
-                    Tải xuống
+                    {t("common.download")}
                 </Button>
             }
         }
@@ -182,11 +184,11 @@ export const PayrollRunPage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== TOOLBAR ===== */}
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
                 <Input
-                    placeholder="Tìm kỳ lương..."
+                    placeholder={t("payroll.searchPlaceholder")}
                     prefix={<SearchOutlined />}
                     style={{ width: 320 }}
                     value={searchText}
@@ -246,7 +248,7 @@ export const PayrollRunPage = () => {
                                     onClick={() => handleSelectItem(item)}
                                     style={{
                                         cursor: "pointer",
-                                        background: selectedRun?.id === item.id ? "#e6f4ff" : "transparent",
+                                        background: selectedRun?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
                                     }}
@@ -282,21 +284,21 @@ export const PayrollRunPage = () => {
                                             onClick={handleEditToggle}
                                         />
                                         <Popconfirm
-                                            title="Xóa kỳ lương"
-                                            description="Bạn chắc chắn muốn xóa kỳ lương này?"
+                                            title={t("payroll.deleteTitle")}
+                                            description={t("payroll.deleteConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button
                                                 danger
                                                 icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}
                                             >
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
                                 <Descriptions bordered column={1}>
-                                    <Descriptions.Item label="Trạng thái">
+                                    <Descriptions.Item label={t("common.status")}>
                                         {isEditing ? (
                                             <Input
                                                 value={editedRun?.status}
@@ -311,16 +313,16 @@ export const PayrollRunPage = () => {
                                 {isEditing && (
                                     <div className="flex justify-end mt-4">
                                         <Button icon={<Ban size={16} />} onClick={handleCancel}>
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
                                         <Button type="primary" className="ml-3" icon={<Check size={16} />} onClick={handleUpdate}>
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn một kỳ lương để xem chi tiết.</p>
+                            <p>{t("payroll.selectHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -328,18 +330,18 @@ export const PayrollRunPage = () => {
 
             {/* Modal thêm mới */}
             <Modal
-                title="Thêm kỳ lương mới"
+                title={t("payroll.addTitle")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form form={form} layout="vertical">
-                    <Form.Item label="Kỳ lương (YYYY-MM)" name="period" rules={[{ required: true }]}>
-                        <Input placeholder="Ví dụ: 2025-11" />
+                    <Form.Item label={t("payroll.periodFormat")} name="period" rules={[{ required: true }]}>
+                        <Input placeholder={t("payroll.periodExample")} />
                     </Form.Item>
-                    <Form.Item label="Trạng thái" name="status" initialValue="draft">
+                    <Form.Item label={t("common.status")} name="status" initialValue="draft">
                         <Input />
                     </Form.Item>
                 </Form>

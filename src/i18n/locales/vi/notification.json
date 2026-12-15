@@ -1,0 +1,26 @@
+{
+  "target": {
+    "one": "Một nhân viên",
+    "multi": "Nhiều nhân viên",
+    "all": "Tất cả nhân viên"
+  },
+  "total": "Tổng số thông báo:",
+  "softDeleted": "Đã chuyển thông báo sang trạng thái deleted!",
+  "softDeleteFailed": "Xóa (soft delete) thất bại!",
+  "author": "Tác giả",
+  "searchPlaceholder": "Tìm thông báo...",
+  "create": "Tạo thông báo",
+  "listTitle": "Danh sách thông báo",
+  "deleteConfirm": "Xóa thông báo?",
+  "createdBy": "Người tạo",
+  "actionUrl": "URL hành động",
+  "sendTo": "Gửi thông báo cho",
+  "selectHint": "Chọn thông báo để xem chi tiết.",
+  "historySearch": "Tìm theo tiêu đề hoặc người gửi...",
+  "unread": "Chưa đọc",
+  "recipientUserId": "UserId nhận",
+  "createSuccess": "Tạo thông báo thành công!",
+  "createFailed": "Tạo thất bại",
+  "send": "Gửi thông báo",
+  "sendAllWarning": "Hệ thống sẽ gửi tới TẤT CẢ nhân viên."
+}

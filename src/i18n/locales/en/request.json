@@ -1,0 +1,26 @@
+{
+  "status": {
+    "approved": "Approved",
+    "pending": "Pending",
+    "rejected": "Rejected"
+  },
+  "approvedMsg": "Request approved!",
+  "approveFailed": "Approval failed",
+  "reasonRequired": "Please enter a rejection reason!",
+  "rejectedMsg": "Request rejected!",
+  "reasonSent": "Rejection reason sent",
+  "rejectFailed": "Rejection failed",
+  "category": "Request type",
+  "content": "Content",
+  "createdAt": "Created at",
+  "approveColumn": "Review",
+  "approveConfirm": "Confirm approving this request",
+  "approve": "Approve",
+  "rejectConfirm": "Confirm rejecting this request",
+  "reject": "Reject",
+  "searchPlaceholder": "Search requests (approved, pending, rejected)...",
+  "pendingOnly": "Pending requests",
+  "reasonTitle": "Enter rejection reason",
+  "reasonPlaceholder": "Enter the reason for rejecting this request...",
+  "listTitle": "Requests ({{count}})"
+}

@@ -27,6 +27,8 @@ import './layoutStyle/bodyPageStyle.scss'
 import { getGoalByIdAPI } from '../../services/api.me.service';
 import { ArrowLeftRight, ArrowRight, Bell, BellRing, BookOpenCheck, Briefcase, CalendarRange, ChartColumn, ChartNoAxesGantt, CircleAlert, CircleCheckBig, ClockArrowUp, CreditCard, FileSpreadsheet, FileUser, Gift, GiftIcon, GraduationCap, HandCoins, House, PartyPopper, Settings, Shield, SquareKanban, TriangleAlert, UserCog, UserRound, UserRoundMinus, UserRoundPlus, UserRoundX, UserStar, Warehouse } from 'lucide-react';
 import ThemeToggle from '../theme/ThemeToggle';
+import LanguageToggle from '../theme/LanguageToggle';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@components/context/ThemeContext';
 import { IconWrapper } from '@components/customsIconLucide/IconWrapper';
 import { useHeaderStore } from 'src/stores/useHeaderStore';
@@ -35,6 +37,7 @@ type MenuItem = Required<MenuProps>['items'][number];
 
 const BodyPage = () => {
     const { theme: appTheme } = useTheme();
+    const { t } = useTranslation();
 
     const { Header, Content, Sider } = Layout;
     function getItem(
@@ -57,51 +60,51 @@ const BodyPage = () => {
     // const { user } = useContext(AuthContext); và check if (user?.role?.name === "ADMIN") {
 
     const baseItems: MenuItem[] = [
-        getItem(<Link to="/guide">Hướng dẫn</Link>, "guide", <IconWrapper Icon={GraduationCap} />),
-        getItem(<Link to="/congrats">Nhân viên</Link>, "congrats", <IconWrapper Icon={PartyPopper} />),
+        getItem(<Link to="/guide">{t("menu.guide")}</Link>, "guide", <IconWrapper Icon={GraduationCap} />),
+        getItem(<Link to="/congrats">{t("menu.employeeHome")}</Link>, "congrats", <IconWrapper Icon={PartyPopper} />),
     ];
 
     // Danh sách menu chung cho HR và Admin
     const hrAndAdminItems: MenuItem[] = [
-        getItem(<Link to="/overview">Tổng quan</Link>, "overview", <IconWrapper Icon={House} />),
-        getItem(<Link to="/employee">Nhân viên</Link>, "employee", <IconWrapper Icon={UserRound} />),
-        getItem(<Link to="/department">Phòng ban</Link>, "department", <IconWrapper Icon={Warehouse} />),
-        getItem(<Link to="/position">Chức vụ</Link>, "position", <IconWrapper Icon={ChartNoAxesGantt} />),
+        getItem(<Link to="/overview">{t("menu.overview")}</Link>, "overview", <IconWrapper Icon={House} />),
+        getItem(<Link to="/employee">{t("menu.employee")}</Link>, "employee", <IconWrapper Icon={UserRound} />),
+        getItem(<Link to="/department">{t("menu.department")}</Link>, "department", <IconWrapper Icon={Warehouse} />),
+        getItem(<Link to="/position">{t("menu.position")}</Link>, "position", <IconWrapper Icon={ChartNoAxesGantt} />),
         // getItem(<Link to="/profile">Hồ sơ</Link>, "profile", <IconWrapper Icon={FileUser} />),
-        getItem(<Link to="/contract">Hợp đồng</Link>, "contract", <IconWrapper Icon={FileSpreadsheet} />,
+        getItem(<Link to="/contract">{t("menu.contract")}</Link>, "contract", <IconWrapper Icon={FileSpreadsheet} />,
             [
-                getItem(<Link to="/contract">Danh sách</Link>, "contract-list"),
-                getItem(<Link to="/contract/expiring">Sắp hết hạn</Link>, "contract-expiring"),
+                getItem(<Link to="/contract">{t("menu.list")}</Link>, "contract-list"),
+                getItem(<Link to="/contract/expiring">{t("menu.contractExpiring")}</Link>, "contract-expiring"),
             ]),
-        getItem(<Link to="/salary/config">Tính lương</Link>, "salary", <IconWrapper Icon={CreditCard} />,
+        getItem(<Link to="/salary/config">{t("menu.salary")}</Link>, "salary", <IconWrapper Icon={CreditCard} />,
             [
-                getItem(<Link to="/salary/config">Cấu hình</Link>, "config"),
-                getItem(<Link to="/salary/table">Bảng tính lương</Link>, "table"),
-                getItem(<Link to="/salary/accept">Chốt lương</Link>, "accept"),
+                getItem(<Link to="/salary/config">{t("menu.salaryConfig")}</Link>, "config"),
+                getItem(<Link to="/salary/table">{t("menu.salaryTable")}</Link>, "table"),
+                getItem(<Link to="/salary/accept">{t("menu.payrollRun")}</Link>, "accept"),
             ]
         ),
-        getItem(<Link to="/request">Yêu cầu</Link>, "request", <IconWrapper Icon={CircleCheckBig} />),
-        getItem(<Link to="/reward-penalty">Thưởng phạt</Link>, "reward-penalty", <IconWrapper Icon={GiftIcon} />,
+        getItem(<Link to="/request">{t("menu.request")}</Link>, "request", <IconWrapper Icon={CircleCheckBig} />),
+        getItem(<Link to="/reward-penalty">{t("menu.rewardPenalty")}</Link>, "reward-penalty", <IconWrapper Icon={GiftIcon} />,
             [
-                getItem(<Link to="/reward-penalty/rules">Nội quy</Link>, "rules"),
-                getItem(<Link to="/reward-penalty/list">Danh sách</Link>, "reward-penalty-list"),
+                getItem(<Link to="/reward-penalty/rules">{t("menu.rules")}</Link>, "rules"),
+                getItem(<Link to="/reward-penalty/list">{t("menu.list")}</Link>, "reward-penalty-list"),
             ]
         ),
-        getItem(<Link to="/overtime">Làm thêm</Link>, "overtime", <IconWrapper Icon={ClockArrowUp} />),
-        getItem(<Link to="/course">Khóa học</Link>, "course", <IconWrapper Icon={BookOpenCheck} />,
+        getItem(<Link to="/overtime">{t("menu.overtime")}</Link>, "overtime", <IconWrapper Icon={ClockArrowUp} />),
+        getItem(<Link to="/course">{t("menu.course")}</Link>, "course", <IconWrapper Icon={BookOpenCheck} />,
             [
-                getItem(<Link to="/course">Các khóa</Link>, "course"),
-                getItem(<Link to="/course/training-record">Kết quả</Link>, "course-training-record"),
+                getItem(<Link to="/course">{t("menu.courseList")}</Link>, "course"),
+                getItem(<Link to="/course/training-record">{t("menu.trainingResult")}</Link>, "course-training-record"),
             ]
         ),
-        getItem(<Link to="/notification">Thông báo</Link>, "notification", <IconWrapper Icon={BellRing} />,
+        getItem(<Link to="/notification">{t("menu.notification")}</Link>, "notification", <IconWrapper Icon={BellRing} />,
             [
-                getItem(<Link to="/notification/history">Lịch sử</Link>, "history"),
-                getItem(<Link to="/notification/list">Danh sách</Link>, "notification-list"),
+                getItem(<Link to="/notification/history">{t("menu.history")}</Link>, "history"),
+                getItem(<Link to="/notification/list">{t("menu.list")}</Link>, "notification-list"),
             ]
         ),
-        getItem(<Link to="/shift-template">Mẫu ca</Link>, "shift-template", <IconWrapper Icon={Briefcase} />),
-        getItem(<Link to="/work-schedule">Lịch làm việc</Link>, "work-schedule", <IconWrapper Icon={CalendarRange} />),
+        getItem(<Link to="/shift-template">{t("menu.shiftTemplate")}</Link>, "shift-template", <IconWrapper Icon={Briefcase} />),
+        getItem(<Link to="/work-schedule">{t("menu.workSchedule")}</Link>, "work-schedule", <IconWrapper Icon={CalendarRange} />),
         // getItem(<Link to="/appointment">Bổ nhiệm</Link>, "appointment", <IconWrapper Icon={UserRoundPlus} />),
         // getItem(<Link to="/dismissal">Miễn nhiệm</Link>, "dismissal", <IconWrapper Icon={UserRoundX} />),
         // getItem(<Link to="/transfer">Thuyên chuyển</Link>, "transfer", <IconWrapper Icon={ArrowLeftRight} />),
@@ -116,8 +119,8 @@ const BodyPage = () => {
 
     // Chỉ Admin mới có thêm
     const adminExtraItems: MenuItem[] = [
-        getItem(<Link to="/user-management">Người dùng</Link>, "user-management", <IconWrapper Icon={UserCog} />),
-        getItem(<Link to="/role">Các quyền</Link>, "role", <IconWrapper Icon={UserStar} />),
+        getItem(<Link to="/user-management">{t("menu.users")}</Link>, "user-management", <IconWrapper Icon={UserCog} />),
+        getItem(<Link to="/role">{t("menu.roles")}</Link>, "role", <IconWrapper Icon={UserStar} />),
     ];
 
     // Build danh sách cuối cùng
@@ -183,7 +186,7 @@ const BodyPage = () => {
             <Sider collapsible collapsed={collapsed} onCollapse={value => setCollapsed(value)}
                 style={{
                     background: "var(--background-sider)",
-                    borderRight: "1px solid #ccc",
+                    borderRight: "1px solid var(--border-default)",
                 }}
                 trigger={
                     <div
@@ -195,7 +198,7 @@ const BodyPage = () => {
                             lineHeight: '48px',
                             textAlign: 'center',
                             cursor: 'pointer',
-                            border: "1px solid #CDCDCC",
+                            border: "1px solid var(--border-default)",
                         }}
                     >
                         {collapsed ? <LeftOutlined /> : <RightOutlined />}
@@ -220,7 +223,7 @@ const BodyPage = () => {
                     }}
                 />
             </Sider>
-            <Layout style={{ background: "var(--theme-current)" }}>
+            <Layout style={{ background: "var(--background-content)" }}>
                 {/* <Header
                     // className='border-b border-b-[var(--border-default)]'
                     style={{
@@ -243,6 +246,7 @@ const BodyPage = () => {
                         </div>
                         <p>{titleGoal}</p> */}
                         <div className="themeColor">
+                            <LanguageToggle />
                             <ThemeToggle />
                         </div>
                         {headerContent}
@@ -261,7 +265,7 @@ const BodyPage = () => {
                             backgroundBlendMode: 'lighten',
                             // backgroundColor: 'rgba(255, 255, 255, 0.161)',
                             borderRadius: borderRadiusLG,
-                            border: "1px solid #ccc",
+                            border: "1px solid var(--border-default)",
                             position: "relative"
                             // boxShadow: "rgba(0, 0, 0, 0.02) 0px 1px 3px 0px, rgba(27, 31, 35, 0.15) 0px 0px 0px 1px"
                         }}

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import React, { useEffect, useState } from "react";
 import { Table, Input, Space, Pagination, Select, Card, Typography, Button, Popconfirm, Descriptions, message, notification, List, Modal, Splitter } from "antd";
 import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
@@ -10,15 +12,16 @@ import { createTrainingRecordAPI } from "src/services/api.services";
 
 const { Title } = Typography;
 
-const statusOptions = [
-    { value: null, label: "Tất cả" },
-    { value: 0, label: "Đang học" },
-    { value: 1, label: "Hoàn thành" },
-    { value: 2, label: "Không hoàn thành" },
-    { value: 3, label: "Trượt" },
+const getStatusOptions = (t: TFunction) => [
+    { value: null, label: t("common.all") },
+    { value: 0, label: t("training.status.learning") },
+    { value: 1, label: t("training.status.completed") },
+    { value: 2, label: t("training.status.notCompleted") },
+    { value: 3, label: t("training.status.failed") },
 ];
 
 export const TrainingRecordPage = () => {
+    const { t } = useTranslation();
     const {
         records,
         meta,
@@ -170,17 +173,17 @@ export const TrainingRecordPage = () => {
         });
 
         if (Object.keys(changed).length === 0) {
-            message.info("Không có thay đổi nào.");
+            message.info(t("payroll.noChanges"));
             return;
         }
 
         try {
             await updateRecord(selected.id, changed);
             setSelected(selected ? { ...selected, ...changed } : selected);
-            notification.success({ message: "Cập nhật thành công!" });
+            notification.success({ message: t("common.updateSuccess") });
             setIsEditing(false);
         } catch {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -189,11 +192,11 @@ export const TrainingRecordPage = () => {
 
         try {
             await deleteRecord(selected.id);
-            notification.success({ message: "Xóa thành công!" });
+            notification.success({ message: t("common.deleteSuccess") });
             setSelected(null);
             setViewMode("list");
         } catch {
-            notification.error({ message: "Xóa thất bại!" });
+            notification.error({ message: t("common.deleteFailed") });
         }
     };
 
@@ -221,12 +224,12 @@ export const TrainingRecordPage = () => {
             );
 
             notification.success({
-                message: "Phân bổ thành công!",
+                message: t("training.allocSuccess"),
             });
         } catch (err) {
             console.error(err);
             notification.error({
-                message: "Phân bổ thất bại!",
+                message: t("training.allocFailed"),
             });
         }
     };
@@ -241,21 +244,21 @@ export const TrainingRecordPage = () => {
     const navigate = useNavigate();
 
     const columns = [
-        { title: "Nhân viên", dataIndex: "employeeName" },
-        { title: "Mã NV", dataIndex: "employeeCode" },
-        { title: "Khóa học", dataIndex: "courseName" },
-        { title: "Điểm", dataIndex: "score" },
+        { title: t("salary.table.employee"), dataIndex: "employeeName" },
+        { title: t("overview.employeeCode"), dataIndex: "employeeCode" },
+        { title: t("training.courseLabel"), dataIndex: "courseName" },
+        { title: t("training.score"), dataIndex: "score" },
         {
-            title: "Trạng thái",
+            title: t("common.status"),
             dataIndex: "status",
             render: (s: number) => {
-                if (s === 0) return "Đang học";
-                if (s === 1) return "Hoàn thành";
-                if (s === 2) return "Không hoàn thành";
-                return "Trượt";
+                if (s === 0) return t("training.status.learning");
+                if (s === 1) return t("training.status.completed");
+                if (s === 2) return t("training.status.notCompleted");
+                return t("training.status.failed");
             },
         },
-        { title: "Ghi chú", dataIndex: "evaluationNote", ellipsis: true },
+        { title: t("common.note"), dataIndex: "evaluationNote", ellipsis: true },
     ];
 
     const [allocReason, setAllocReason] = useState("");
@@ -263,7 +266,7 @@ export const TrainingRecordPage = () => {
 
     const handleAssignSubmit = async (emp: any) => {
         if (!allocReason.trim()) {
-            message.warning("Bạn chưa nhập lý do!");
+            message.warning(t("training.reasonMissing"));
             return;
         }
 
@@ -286,9 +289,9 @@ export const TrainingRecordPage = () => {
             setAllocReason("");
             setAllocTargetId(null);
 
-            notification.success({ message: "Phân bổ thành công!" });
+            notification.success({ message: t("training.allocSuccess") });
         } catch (err) {
-            notification.error({ message: "Phân bổ thất bại!" });
+            notification.error({ message: t("training.allocFailed") });
         }
     };
 
@@ -305,18 +308,18 @@ export const TrainingRecordPage = () => {
     const handleUnassign = async (rec: any) => {
         try {
             await deleteRecord(rec.id);
-            notification.success({ message: "Đã xóa phân bổ khỏi khóa học!" });
+            notification.success({ message: t("training.unassignSuccess") });
         } catch (err: any) {
-            notification.error({ message: "Xóa phân bổ thất bại!", description: err.message });
+            notification.error({ message: t("training.unassignFailed"), description: err.message });
         }
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             <div className="flex items-center justify-between mb-4">
                 <Input
                     prefix={<IconWrapper Icon={Search} />}
-                    placeholder="Tìm theo tên nhân viên..."
+                    placeholder={t("training.searchPlaceholder")}
                     style={{ width: 320 }}
                     allowClear
                     value={searchName}
@@ -329,7 +332,7 @@ export const TrainingRecordPage = () => {
                         icon={<IconWrapper Icon={StepBack} />}
                         onClick={() => navigate(-1)}
                     >
-                        Quay về
+                        {t("common.goBack")}
                     </Button>
 
                     <Button
@@ -351,14 +354,14 @@ export const TrainingRecordPage = () => {
                         type="primary"
                         onClick={() => setAllocationModalOpen(true)}
                     >
-                        Phân bổ nhân viên
+                        {t("training.allocEmployees")}
                     </Button>
 
                     <Select
                         style={{ width: 240 }}
                         value={filters.status ?? null}
                         onChange={handleStatusChange}
-                        options={statusOptions}
+                        options={getStatusOptions(t)}
                     />
                 </Space>
             </div>
@@ -405,7 +408,7 @@ export const TrainingRecordPage = () => {
                                         cursor: "pointer",
                                         background:
                                             selected?.id === item.id
-                                                ? "#e6f4ff"
+                                                ? "var(--surface-selected)"
                                                 : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
@@ -453,29 +456,29 @@ export const TrainingRecordPage = () => {
                                         />
 
                                         <Popconfirm
-                                            title="Bạn chắc chắn muốn xóa?"
+                                            title={t("training.deleteConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button
                                                 danger
                                                 icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}
                                             >
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
 
                                 <Descriptions bordered column={1} size="middle">
-                                    <Descriptions.Item label="Mã nhân viên">
+                                    <Descriptions.Item label={t("employee.code")}>
                                         {selected.employeeCode}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Khóa học">
+                                    <Descriptions.Item label={t("training.courseLabel")}>
                                         {selected.courseName}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Điểm">
+                                    <Descriptions.Item label={t("training.score")}>
                                         {isEditing ? (
                                             <Input
                                                 value={editedRecord?.score}
@@ -492,30 +495,30 @@ export const TrainingRecordPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Trạng thái">
+                                    <Descriptions.Item label={t("common.status")}>
                                         {isEditing ? (
                                             <Select
                                                 className="w-full"
                                                 value={editedRecord?.status}
                                                 options={[
-                                                    { value: 0, label: "Đang học" },
-                                                    { value: 1, label: "Hoàn thành" },
-                                                    { value: 2, label: "Không hoàn thành" },
-                                                    { value: 3, label: "Trượt" },
+                                                    { value: 0, label: t("training.status.learning") },
+                                                    { value: 1, label: t("training.status.completed") },
+                                                    { value: 2, label: t("training.status.notCompleted") },
+                                                    { value: 3, label: t("training.status.failed") },
                                                 ]}
                                                 onChange={(v) =>
                                                     updateField("status", v)
                                                 }
                                             />
                                         ) : (
-                                            statusOptions.find(
+                                            getStatusOptions(t).find(
                                                 (x) =>
                                                     x.value === selected.status
                                             )?.label
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Ghi chú">
+                                    <Descriptions.Item label={t("common.note")}>
                                         {isEditing ? (
                                             <Input.TextArea
                                                 value={
@@ -540,7 +543,7 @@ export const TrainingRecordPage = () => {
                                             icon={<Ban size={16} />}
                                             onClick={() => setIsEditing(false)}
                                         >
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
 
                                         <Button
@@ -549,13 +552,13 @@ export const TrainingRecordPage = () => {
                                             icon={<Check size={16} />}
                                             onClick={handleUpdate}
                                         >
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn một bản ghi để xem chi tiết.</p>
+                            <p>{t("training.selectHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -563,7 +566,7 @@ export const TrainingRecordPage = () => {
 
             {/* ==================== ALLOCATION MODAL ==================== */}
             <Modal
-                title={"Phân bổ nhân viên học khóa " + (courseName || courseId || "này")}
+                title={t("training.allocTitle", { course: courseName || courseId || "" })}
                 open={allocationModalOpen}
                 onCancel={() => setAllocationModalOpen(false)}
                 footer={null}
@@ -572,7 +575,7 @@ export const TrainingRecordPage = () => {
                 <div className="mb-3">
                     <Input
                         // allowClear
-                        placeholder="Tìm kiếm theo tên..."
+                        placeholder={t("training.searchByName")}
                         prefix={<IconWrapper Icon={Search} />}
                         style={{ width: "50%" }}
                         value={searchText}
@@ -584,7 +587,7 @@ export const TrainingRecordPage = () => {
                     {/* LEFT PANEL */}
                     <Splitter.Panel className="!mr-4" defaultSize="50%" min="30%" max="60%">
                         <List
-                            header={<b>Nhân viên chưa học khóa này</b>}
+                            header={<b>{t("training.notYetLearners")}</b>}
                             dataSource={unassignedEmployees}
                             renderItem={(emp) => (
                                 <List.Item>
@@ -595,7 +598,7 @@ export const TrainingRecordPage = () => {
                                         {allocTargetId === emp.id ? (
                                             <div className="flex gap-2 mt-2">
                                                 <Input
-                                                    placeholder="Nhập lý do..."
+                                                    placeholder={t("training.reasonPlaceholder")}
                                                     value={allocReason}
                                                     onChange={(e) => setAllocReason(e.target.value)}
                                                 />
@@ -603,9 +606,9 @@ export const TrainingRecordPage = () => {
                                                     type="primary"
                                                     onClick={() => handleAssignSubmit(emp)}
                                                 >
-                                                    Phân bổ
+                                                    {t("training.alloc")}
                                                 </Button>
-                                                <Button onClick={() => setAllocTargetId(null)}>Hủy</Button>
+                                                <Button onClick={() => setAllocTargetId(null)}>{t("common.cancel")}</Button>
                                             </div>
                                         ) : (
                                             <Button
@@ -615,7 +618,7 @@ export const TrainingRecordPage = () => {
                                                     setAllocReason("");
                                                 }}
                                             >
-                                                → Phân bổ
+                                                → {t("training.alloc")}
                                             </Button>
                                         )}
                                     </div>
@@ -628,16 +631,16 @@ export const TrainingRecordPage = () => {
                     {/* RIGHT PANEL */}
                     <Splitter.Panel className="!ml-4">
                         <List
-                            header={<b>Danh sách đã học khóa này</b>}
+                            header={<b>{t("training.learners")}</b>}
                             dataSource={assignedEmployees}
                             renderItem={(rec) => (
                                 <List.Item
                                     actions={[
                                         <Popconfirm
-                                            title="Bạn chắc chắn muốn xóa nhân viên khỏi khóa này?"
+                                            title={t("training.removeConfirm")}
                                             onConfirm={() => handleUnassign(rec)}
-                                            okText="Xóa"
-                                            cancelText="Hủy"
+                                            okText={t("common.delete")}
+                                            cancelText={t("common.cancel")}
                                         >
                                             <Button type="link" danger size="small" icon={<IconWrapper Icon={CircleX} color="#ff4d4f" size={24} />}>
                                             </Button>
@@ -647,7 +650,7 @@ export const TrainingRecordPage = () => {
                                     <div style={{ width: "100%" }}>
                                         <div style={{ fontWeight: 600 }}>{rec.employeeName}</div>
                                         <div style={{ fontSize: 12, color: "#999" }}>
-                                            Điểm: {rec.score ?? "—"}
+                                            {t("training.scoreValue", { score: rec.score ?? "—" })}
                                         </div>
                                     </div>
                                 </List.Item>

@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { useEffect, useRef, useCallback } from "react";
 import * as signalR from "@microsoft/signalr";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,10 +15,10 @@ export const useSignalR = () => {
             try {
                 // 1) Thông báo
                 notification.warning({
-                    message: "Phiên đăng nhập đã thay đổi",
+                    message: i18n.t("common.sessionChanged"),
                     description:
                         reason ??
-                        "Tài khoản của bạn vừa được cập nhật quyền/trạng thái. Vui lòng đăng nhập lại.",
+                        i18n.t("common.sessionChangedDesc"),
                     placement: "topRight",
                     duration: 4,
                 });

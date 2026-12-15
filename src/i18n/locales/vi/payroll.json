@@ -1,0 +1,42 @@
+{
+  "status": {
+    "draft": "Bản nháp",
+    "processed": "Đã xử lý",
+    "locked": "Đã khóa"
+  },
+  "total": "Tổng số kỳ lương:",
+  "noChanges": "Không có thay đổi.",
+  "updateSuccess": "Cập nhật kỳ lương thành công!",
+  "deleteSuccess": "Xóa kỳ lương thành công!",
+  "deleteFailed": "Xóa kỳ lương thất bại!",
+  "createSuccess": "Tạo kỳ lương thành công!",
+  "createFailed": "Tạo kỳ lương thất bại!",
+  "period": "Kỳ lương",
+  "viewDetail": "Xem chi tiết",
+  "periodDetail": "Chi tiết kỳ lương",
+  "exportExcel": "Xuất file Excel",
+  "searchPlaceholder": "Tìm kỳ lương...",
+  "deleteTitle": "Xóa kỳ lương",
+  "deleteConfirm": "Bạn chắc chắn muốn xóa kỳ lương này?",
+  "selectHint": "Chọn một kỳ lương để xem chi tiết.",
+  "addTitle": "Thêm kỳ lương mới",
+  "periodFormat": "Kỳ lương (YYYY-MM)",
+  "periodExample": "Ví dụ: 2025-11",
+  "gross": "Tổng thu nhập (Gross)",
+  "net": "Thực nhận (Net)",
+  "downloadPdf": "Tải PDF",
+  "periodDetailCount": "Chi tiết kỳ lương ({{count}} nhân viên)",
+  "closedListTitle": "Danh sách lương chi tiết đã chốt tháng {{period}}",
+  "detail": {
+    "title": "Chi tiết bảng lương nhân viên",
+    "loading": "Đang tải chi tiết...",
+    "noData": "Không có dữ liệu chi tiết.",
+    "type": "Loại",
+    "amount": "Số tiền",
+    "workDetail": "Chi tiết công việc",
+    "summary": "Tổng quan lương",
+    "earnings": "Tổng cộng cộng thêm (Earnings)",
+    "deductions": "Tổng khấu trừ (Deductions)",
+    "items": "Chi tiết các khoản"
+  }
+}

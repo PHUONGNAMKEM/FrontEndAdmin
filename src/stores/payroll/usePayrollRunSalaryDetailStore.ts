@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { create } from "zustand";
 import { fetchPayrollRunSalaryDetailAPI } from "src/services/api.services";
 import { PayrollRunSalaryDetail } from "src/types/payroll/PayrollRunSalaryDetail";
@@ -29,7 +30,7 @@ export const usePayrollRunSalaryDetailStore = create<PayrollRunSalaryDetailStore
                 console.error("Fetch payroll salary detail failed:", err);
                 set({
                     loading: false,
-                    error: err.message || "Không thể tải chi tiết lương.",
+                    error: err.message || i18n.t("common.loadError"),
                 });
             }
         },

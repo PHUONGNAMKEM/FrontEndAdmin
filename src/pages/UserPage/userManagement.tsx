@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useMemo, useState } from "react";
 import { Table, Card, List, Typography, Modal, Button, Input, Pagination, Space, Popconfirm, Form, notification, Tag, Descriptions, Select, } from "antd";
 import { AlignJustify, PanelLeft, CirclePlus, Edit3, Trash, Ban, Check, Search, } from "lucide-react";
@@ -13,6 +14,7 @@ import dayjs from "dayjs";
 const { Title } = Typography;
 
 export const UserManagementPage = () => {
+    const { t } = useTranslation();
     const { users, meta, fetchUsers, addUser, updateUser, deleteUser, isModalOpen, setModalOpen, searchText, setSearchText, roleFilter, setRoleFilter } = useUserStore();
 
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
@@ -37,11 +39,11 @@ export const UserManagementPage = () => {
     useEffect(() => {
         setHeaderContent(
             <h2 className="text-xl font-bold text-[var(--text-color)]">
-                Tổng số tài khoản: <span>{meta?.total || 0}</span>
+                {t("users.total")} <span>{meta?.total || 0}</span>
             </h2>
         );
         return () => setHeaderContent(null);
-    }, [meta?.total]);
+    }, [meta?.total, t]);
 
     // Fetch
     useEffect(() => {
@@ -100,18 +102,18 @@ export const UserManagementPage = () => {
         });
 
         if (Object.keys(changed).length === 0) {
-            notification.info({ message: "Không có thay đổi!" });
+            notification.info({ message: t("common.noChangesShort") });
             return;
         }
 
         try {
             await updateUser(selectedUser.id, changed);
-            notification.success({ message: "Cập nhật thành công!" });
+            notification.success({ message: t("common.updateSuccess") });
             setIsEditing(false);
             setSelectedUser({ ...selectedUser, ...changed });
             fetchUsers(currentPage, currentSize, searchText);
         } catch {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -120,11 +122,11 @@ export const UserManagementPage = () => {
 
         try {
             await deleteUser(selectedUser.id);
-            notification.success({ message: "Xóa thành công!" });
+            notification.success({ message: t("common.deleteSuccess") });
             setSelectedUser(null);
             fetchUsers(currentPage, currentSize, searchText);
         } catch (error: any) {
-            notification.error({ message: "Xóa thất bại!", description: error.message });
+            notification.error({ message: t("common.deleteFailed"), description: error.message });
         }
     };
 
@@ -140,18 +142,18 @@ export const UserManagementPage = () => {
             };
             await addUser(payload);
 
-            notification.success({ message: "Thêm tài khoản thành công!" });
+            notification.success({ message: t("users.createSuccess") });
             setModalOpen(false);
             form.resetFields();
             fetchUsers(currentPage, currentSize, searchText);
         } catch {
-            notification.error({ message: "Thêm thất bại!" });
+            notification.error({ message: t("common.createFailed") });
         }
     };
 
     const columns = [
         {
-            title: "Nhân viên",
+            title: t("salary.table.employee"),
             key: "employeeName",
             render: (u: User) => <span>{u.employeeName}</span>,
         },
@@ -198,12 +200,12 @@ export const UserManagementPage = () => {
     const isSelf = selectedUser?.id === currentUserId;
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== Toolbar ===== */}
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center justify-between">
                     <Input
-                        placeholder="Tìm theo tên hoặc email..."
+                        placeholder={t("users.searchPlaceholder")}
                         prefix={<IconWrapper Icon={Search} />}
                         style={{ width: 320 }}
                         value={searchText}
@@ -213,7 +215,7 @@ export const UserManagementPage = () => {
 
                     <Select
                         className="w-44 !ml-4"
-                        placeholder="Lọc theo Role"
+                        placeholder={t("users.filterRole")}
                         allowClear
                         value={roleFilter}
                         onChange={(val) => {
@@ -228,7 +230,7 @@ export const UserManagementPage = () => {
                             });
                         }}
                         options={[
-                            { value: "", label: "Tất cả" },
+                            { value: "", label: t("common.all") },
                             { value: "Admin", label: "Admin" },
                             { value: "Manager", label: "Manager" },
                             { value: "HR", label: "HR" },
@@ -310,7 +312,7 @@ export const UserManagementPage = () => {
                                     onClick={() => handleSelectItem(item)}
                                     style={{
                                         cursor: "pointer",
-                                        background: selectedUser?.id === item.id ? "#e6f4ff" : "transparent",
+                                        background: selectedUser?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
                                     }}
@@ -365,12 +367,12 @@ export const UserManagementPage = () => {
                                         {/* Tránh trường hợp user xóa chính mình */}
                                         {/* {!isSelf && ( */}
                                         <Popconfirm
-                                            title="Xóa tài khoản?"
-                                            description="Bạn chắc chắn muốn xóa tài khoản này?"
+                                            title={t("users.deleteTitle")}
+                                            description={t("users.deleteConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}>
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                         {/* )} */}
@@ -415,15 +417,15 @@ export const UserManagementPage = () => {
                                     </Descriptions.Item>
 
 
-                                    <Descriptions.Item label="Tên nhân viên">
+                                    <Descriptions.Item label={t("contract.employeeName")}>
                                         {selectedUser.employeeName}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Email nhân viên">
+                                    <Descriptions.Item label={t("users.employeeEmail")}>
                                         {selectedUser.employeeEmail}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Trạng thái">
+                                    <Descriptions.Item label={t("common.status")}>
                                         {isEditing ? (
                                             <Select
                                                 style={{ width: "100%" }}
@@ -439,10 +441,10 @@ export const UserManagementPage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Lần đăng nhập cuối">
+                                    <Descriptions.Item label={t("users.lastLogin")}>
                                         {selectedUser.lastLoginAt
                                             ? dayjs(selectedUser.lastLoginAt).format("DD/MM/YYYY HH:mm:ss")
-                                            : "Chưa bao giờ"}
+                                            : t("users.never")}
                                     </Descriptions.Item>
                                 </Descriptions>
 
@@ -450,7 +452,7 @@ export const UserManagementPage = () => {
                                 {isEditing && (
                                     <div className="flex justify-end mt-4">
                                         <Button icon={<Ban size={16} />} onClick={handleCancel}>
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
 
                                         <Button
@@ -459,13 +461,13 @@ export const UserManagementPage = () => {
                                             icon={<Check size={16} />}
                                             onClick={handleUpdate}
                                         >
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn một tài khoản để xem chi tiết.</p>
+                            <p>{t("users.selectHint")}</p>
                         )}
                     </Card>
                 </div>

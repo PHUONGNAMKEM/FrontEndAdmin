@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { Card, List, Button, Input, Typography, Space, Popconfirm, Badge, Modal, Form, Tag, Pagination, notification } from "antd";
 import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
@@ -11,6 +12,7 @@ import './Notification.scss';
 const { Title } = Typography;
 
 export const NotificationHistoryPage = () => {
+    const { t } = useTranslation();
 
     const { notifications, meta, fetchNotificationsHistory, searchText, setSearchText, isModalOpen, setModalOpen
     } = useNotificationHistoryStore();
@@ -50,10 +52,10 @@ export const NotificationHistoryPage = () => {
             const backendMsg =
                 err?.response?.data?.message ||
                 err?.message ||
-                "Đã xảy ra lỗi không xác định.";
+                t("common.unknownError");
 
             notification.warning({
-                message: "Không tìm thấy kết quả",
+                message: t("common.notFound"),
                 description: backendMsg,
             });
         }
@@ -84,7 +86,7 @@ export const NotificationHistoryPage = () => {
             {/* ===== Toolbar ===== */}
             <div className="flex justify-between mb-4">
                 <Input
-                    placeholder="Tìm theo tiêu đề hoặc người gửi..."
+                    placeholder={t("notification.historySearch")}
                     prefix={<IconWrapper Icon={Search} />}
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
@@ -100,7 +102,7 @@ export const NotificationHistoryPage = () => {
                         icon={<IconWrapper Icon={BellDot} color={filterUnread ? "#fff" : undefined} />}
                         onClick={() => setFilterUnread(!filterUnread)}
                     >
-                        Chưa đọc
+                        {t("notification.unread")}
                     </Button>
 
                     {/* <Button
@@ -115,7 +117,7 @@ export const NotificationHistoryPage = () => {
             </div>
 
             {/* ===== LIST ===== */}
-            <Title level={4} className="!my-6 text-xl font-bold !text-[var(--text-color)]">Lịch sử thông báo</Title>
+            <Title level={4} className="!my-6 text-xl font-bold !text-[var(--text-color)]">{t("header.notificationHistory")}</Title>
 
             <Card>
                 <List
@@ -146,7 +148,7 @@ export const NotificationHistoryPage = () => {
                             <List.Item.Meta
                                 className="align-item-center"
                                 avatar={
-                                    <div className="w-8 text-right text-gray-500">
+                                    <div className="w-8 text-right text-[var(--text-muted)]">
                                         <Tag color="blue">{index + 1 + (currentPage - 1) * currentSize}</Tag>
                                     </div>
                                 }
@@ -183,22 +185,22 @@ export const NotificationHistoryPage = () => {
 
             {/* ===== MODAL ADD ===== */}
             <Modal
-                title="Tạo thông báo"
+                title={t("notification.create")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleSubmitCreate}
-                okText="Tạo"
+                okText={t("common.create")}
             >
                 <Form layout="vertical" form={form}>
-                    <Form.Item label="Tiêu đề" name="title" rules={[{ required: true }]}>
+                    <Form.Item label={t("common.title")} name="title" rules={[{ required: true }]}>
                         <Input />
                     </Form.Item>
 
-                    <Form.Item label="Nội dung" name="content" rules={[{ required: true }]}>
+                    <Form.Item label={t("common.content")} name="content" rules={[{ required: true }]}>
                         <Input.TextArea />
                     </Form.Item>
 
-                    <Form.Item label="UserId nhận" name="userId">
+                    <Form.Item label={t("notification.recipientUserId")} name="userId">
                         <Input />
                     </Form.Item>
                 </Form>

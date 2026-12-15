@@ -1,0 +1,49 @@
+{
+  "kind": {
+    "reward": "Thưởng",
+    "penalty": "Phạt"
+  },
+  "level": {
+    "low": "Thấp",
+    "medium": "Trung bình",
+    "high": "Cao"
+  },
+  "form": {
+    "verbal": "Cảnh cáo bằng lời nói",
+    "written": "Cảnh cáo bằng văn bản",
+    "fine": "Phạt",
+    "suspension": "Đình chỉ",
+    "bonus": "Thưởng",
+    "promotion": "Thăng chức"
+  },
+  "typesTotal": "Tổng số loại thưởng/phạt:",
+  "levelShort": "Mức",
+  "formLabel": "Hình thức",
+  "deleteItemConfirm": "Xóa mục này?",
+  "levelLabel": "Cấp độ",
+  "defaultAmount": "Số tiền mặc định",
+  "selectAmount": "Chọn mức lương cơ bản",
+  "selectHint": "Chọn một mục để xem chi tiết.",
+  "addTypeTitle": "Thêm thưởng/phạt mới",
+  "typeRequired": "Vui lòng chọn loại thưởng/phạt!",
+  "total": "Tổng số thưởng/phạt:",
+  "exportThisMonth": "Xuất file Excel Tháng này",
+  "exportAttendance": "Xuất file Excel Chấm công",
+  "exportRewardPenalty": "Xuất file Excel Khen thưởng / Kỷ luật",
+  "deleteShort": "Xóa?",
+  "decidedAt": "Ngày quyết định",
+  "reason": "Lý do",
+  "selectRecordHint": "Chọn bản ghi để xem chi tiết.",
+  "addTitle": "Thêm thưởng/phạt",
+  "employeeRequired": "Vui lòng chọn nhân viên",
+  "typeLabel": "Loại thưởng/phạt",
+  "typeRequiredShort": "Vui lòng chọn loại",
+  "selectType": "Chọn loại thưởng/phạt",
+  "customAmount": "Số tiền tùy chỉnh",
+  "selectAmountShort": "Chọn số tiền",
+  "dateRequired": "Vui lòng chọn ngày",
+  "decidedBy": "Người quyết định",
+  "decidedByRequired": "Vui lòng chọn người quyết định",
+  "selectDecidedBy": "Chọn người quyết định",
+  "positionPrefix": "Chức vụ:"
+}

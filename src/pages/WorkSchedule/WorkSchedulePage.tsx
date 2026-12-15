@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useMemo, useState } from "react";
 import {
     Button, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Pagination, Select, Space, Tag, Tooltip, Typography, notification, Popconfirm, MenuProps,
@@ -54,9 +55,10 @@ interface BulkDeleteFormValues {
 
 const BACKEND_PAGE_SIZE = 1000; // load đủ lịch tuần
 const EMP_PAGE_SIZE = 12;       // số nhân viên mỗi trang
-const weekdayLabel = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+// Nhãn thứ trong tuần lấy từ bản dịch: workSchedule.weekdays
 
 export const WorkSchedulePage = () => {
+    const { t } = useTranslation();
     // ======= store =======
     const {
         schedules,
@@ -245,14 +247,14 @@ export const WorkSchedulePage = () => {
             <div className="flex items-center gap-4">
                 <IconWrapper Icon={Calendar} />
                 <span className="text-lg font-semibold text-[var(--text-color)]">
-                    Lịch làm việc tuần {weekStart.format("DD/MM")} -{" "}
-                    {weekEnd.format("DD/MM/YYYY")} – Tổng lịch:{" "}
+                    {t("workSchedule.header", { from: weekStart.format("DD/MM"), to: weekEnd.format("DD/MM/YYYY") })}{" "}
+                    
                     <b>{meta?.total || 0}</b>
                 </span>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [meta?.total, weekStart, weekEnd]);
+    }, [meta?.total, weekStart, weekEnd, t]);
 
     // ======= build dữ liệu grid =======
 
@@ -354,10 +356,10 @@ export const WorkSchedulePage = () => {
 
             if (editingRecord) {
                 await updateSchedule(editingRecord.id, payload);
-                notification.success({ message: "Cập nhật lịch làm việc thành công!" });
+                notification.success({ message: t("workSchedule.updateSuccess") });
             } else {
                 await addSchedule(payload);
-                notification.success({ message: "Thêm lịch làm việc thành công!" });
+                notification.success({ message: t("workSchedule.createSuccess") });
             }
 
             const from = weekStart.format("YYYY-MM-DD");
@@ -374,7 +376,7 @@ export const WorkSchedulePage = () => {
             setEditingRecord(null);
             setSelectedCell(null);
         } catch {
-            notification.error({ message: "Lưu lịch làm việc thất bại!" });
+            notification.error({ message: t("workSchedule.saveFailed") });
         }
     };
 
@@ -382,7 +384,7 @@ export const WorkSchedulePage = () => {
         if (!editingRecord) return;
         try {
             await deleteSchedule(editingRecord.id);
-            notification.success({ message: "Xoá lịch làm việc thành công!" });
+            notification.success({ message: t("workSchedule.deleteSuccess") });
 
             const from = weekStart.format("YYYY-MM-DD");
             const to = weekEnd.format("YYYY-MM-DD");
@@ -397,7 +399,7 @@ export const WorkSchedulePage = () => {
             setModalOpen(false);
             setEditingRecord(null);
         } catch {
-            notification.error({ message: "Xoá lịch làm việc thất bại!" });
+            notification.error({ message: t("workSchedule.deleteFailed") });
         }
     };
 
@@ -405,14 +407,14 @@ export const WorkSchedulePage = () => {
     const bulkMenuItems: MenuProps["items"] = [
         {
             key: "bulkCreate",
-            label: "Tạo lịch làm việc cho nhiều nhân viên",
+            label: t("workSchedule.bulkCreate"),
         },
         {
             type: "divider",
         },
         {
             key: "bulkDelete",
-            label: "Xoá lịch làm việc hàng loạt",
+            label: t("workSchedule.bulkDelete"),
         },
     ];
 
@@ -459,7 +461,7 @@ export const WorkSchedulePage = () => {
 
             await bulkCreateSchedules(payload);
             notification.success({
-                message: "Tạo lịch làm việc hàng loạt thành công!",
+                message: t("workSchedule.bulkCreateSuccess"),
             });
 
             const from = weekStart.format("YYYY-MM-DD");
@@ -478,11 +480,11 @@ export const WorkSchedulePage = () => {
             // validate lỗi thì Form đã báo, chỉ catch error API
             if (err instanceof Error) {
                 notification.error({
-                    message: "Tạo lịch hàng loạt thất bại!",
+                    message: t("workSchedule.bulkCreateFailed"),
                     description: err.message,
                 });
             } else {
-                notification.error({ message: "Tạo lịch hàng loạt thất bại!" });
+                notification.error({ message: t("workSchedule.bulkCreateFailed") });
             }
         }
     };
@@ -500,9 +502,9 @@ export const WorkSchedulePage = () => {
 
             if (noDepartment && noEmployees) {
                 notification.info({
-                    message: "Không có gì để xoá",
+                    message: t("workSchedule.nothingToDelete"),
                     description:
-                        "Vui lòng chọn phòng ban hoặc nhân viên trước khi xoá.",
+                        t("workSchedule.selectBeforeDelete"),
                 });
 
                 // đóng modal + reset form
@@ -523,7 +525,7 @@ export const WorkSchedulePage = () => {
 
             await bulkDeleteSchedules(payload);
             notification.success({
-                message: "Xoá lịch làm việc hàng loạt thành công!",
+                message: t("workSchedule.bulkDeleteSuccess"),
             });
 
             const from = weekStart.format("YYYY-MM-DD");
@@ -541,17 +543,17 @@ export const WorkSchedulePage = () => {
         } catch (err) {
             if (err instanceof Error) {
                 notification.error({
-                    message: "Xoá lịch hàng loạt thất bại!",
+                    message: t("workSchedule.bulkDeleteFailed"),
                     description: err.message,
                 });
             } else {
-                notification.error({ message: "Xoá lịch hàng loạt thất bại!" });
+                notification.error({ message: t("workSchedule.bulkDeleteFailed") });
             }
         }
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* Toolbar filter */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <Space wrap>
@@ -573,7 +575,7 @@ export const WorkSchedulePage = () => {
                 <Space wrap>
                     <Select
                         allowClear
-                        placeholder="Phòng ban"
+                        placeholder={t("employee.departmentShort")}
                         style={{ minWidth: 220 }}
                         value={departmentId}
                         onChange={(v) => setDepartmentId(v)}
@@ -585,7 +587,7 @@ export const WorkSchedulePage = () => {
 
                     <Select
                         allowClear
-                        placeholder="Nhân viên"
+                        placeholder={t("salary.table.employee")}
                         style={{ minWidth: 200 }}
                         value={employeeId}
                         onChange={(v) => setEmployeeId(v)}
@@ -599,7 +601,7 @@ export const WorkSchedulePage = () => {
 
                     <Select
                         allowClear
-                        placeholder="Ca làm"
+                        placeholder={t("workSchedule.shift")}
                         style={{ minWidth: 160 }}
                         value={shiftTemplateId}
                         onChange={(v) => setShiftTemplateId(v)}
@@ -616,7 +618,7 @@ export const WorkSchedulePage = () => {
                         menu={{ items: bulkMenuItems, onClick: handleBulkMenuClick }}
                         placement="bottomRight"
                     >
-                        <Button type="primary" size="large">Thao tác hàng loạt</Button>
+                        <Button type="primary" size="large">{t("workSchedule.bulkActions")}</Button>
                     </Dropdown>
                 </Space>
             </div>
@@ -625,7 +627,7 @@ export const WorkSchedulePage = () => {
             <div
                 style={{
                     overflow: "auto",
-                    border: "1px solid #f0f0f0",
+                    border: "1px solid var(--border-default)",
                     borderRadius: 8,
                 }}
             >
@@ -634,8 +636,8 @@ export const WorkSchedulePage = () => {
                     style={{
                         display: "grid",
                         gridTemplateColumns: `260px repeat(${dateList.length}, 1fr)`,
-                        borderBottom: "1px solid #f0f0f0",
-                        background: "#fafafa",
+                        borderBottom: "1px solid var(--border-default)",
+                        background: "var(--surface-muted)",
                         position: "sticky",
                         top: 0,
                         zIndex: 1,
@@ -644,11 +646,11 @@ export const WorkSchedulePage = () => {
                     <div
                         style={{
                             padding: "8px 12px",
-                            borderRight: "1px solid #f0f0f0",
+                            borderRight: "1px solid var(--border-default)",
                             fontWeight: 600,
                         }}
                     >
-                        Nhân viên / Ngày
+                        {t("workSchedule.employeeDay")}
                     </div>
                     {dateList.map((dateStr) => {
                         const d = dayjs(dateStr);
@@ -659,13 +661,13 @@ export const WorkSchedulePage = () => {
                                 style={{
                                     padding: "8px 4px",
                                     textAlign: "center",
-                                    borderRight: "1px solid #f0f0f0",
+                                    borderRight: "1px solid var(--border-default)",
                                     color: isWeekend ? "#cf1322" : undefined,
                                     fontSize: 12,
                                     minWidth: 90,
                                 }}
                             >
-                                <div style={{ fontWeight: 600 }}>{weekdayLabel[d.day()]}</div>
+                                <div style={{ fontWeight: 600 }}>{(t("workSchedule.weekdays", { returnObjects: true }) as string[])[d.day()]}</div>
                                 <div>{d.format("DD/MM")}</div>
                             </div>
                         );
@@ -679,15 +681,15 @@ export const WorkSchedulePage = () => {
                         style={{
                             display: "grid",
                             gridTemplateColumns: `260px repeat(${dateList.length}, 1fr)`,
-                            borderBottom: "1px solid #f0f0f0",
+                            borderBottom: "1px solid var(--border-default)",
                         }}
                     >
                         {/* cột nhân viên */}
                         <div
                             style={{
                                 padding: "8px 12px",
-                                borderRight: "1px solid #f0f0f0",
-                                background: "#fafafa",
+                                borderRight: "1px solid var(--border-default)",
+                                background: "var(--surface-muted)",
                             }}
                         >
                             <div style={{ fontWeight: 600 }}>{emp.fullName || emp.name}</div>
@@ -720,13 +722,13 @@ export const WorkSchedulePage = () => {
                                 <div
                                     key={dateStr}
                                     style={{
-                                        borderRight: "1px solid #f0f0f0",
+                                        borderRight: "1px solid var(--border-default)",
                                         padding: 4,
                                         // height: 44,
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
-                                        background: isToday ? "#fffbe6" : "white",
+                                        background: isToday ? "var(--surface-today)" : "var(--surface)",
                                         cursor: "pointer",
                                     }}
                                     // onClick={() => handleCellClick(emp.id, dateStr)}
@@ -736,7 +738,7 @@ export const WorkSchedulePage = () => {
                                     }}
                                 >
                                     {hasLeave ? (
-                                        <Tooltip title="Xem trang yêu cầu">
+                                        <Tooltip title={t("workSchedule.viewRequests")}>
                                             <Tag color="red" className="!m-0" onClick={() => navigate('/request')}>LEAVE</Tag>
                                         </Tooltip>
                                     ) : (schedule || hasOT) ? (
@@ -749,7 +751,7 @@ export const WorkSchedulePage = () => {
                                                             <div>
                                                                 {schedule.shiftStartTime} - {schedule.shiftEndTime}
                                                             </div>
-                                                            {schedule.note && <div>Ghi chú: {schedule.note}</div>}
+                                                            {schedule.note && <div>{t("workSchedule.notePrefix", { note: schedule.note })}</div>}
                                                             <div style={{ marginTop: 6 }} />
                                                         </>
                                                     )}
@@ -787,7 +789,7 @@ export const WorkSchedulePage = () => {
                                                 width: "70%",
                                                 height: 22,
                                                 borderRadius: 6,
-                                                background: "#fafafa",
+                                                background: "var(--surface-muted)",
                                             }}
                                         />
                                     )}
@@ -813,34 +815,34 @@ export const WorkSchedulePage = () => {
                     total={employeesFiltered.length}
                     onChange={setEmployeePage}
                     showSizeChanger={false}
-                    showTotal={(total) => `Tổng nhân viên: ${total}`}
+                    showTotal={(total) => t("workSchedule.totalEmployees", { total })}
                 />
             </div>
 
             {/* Modal thêm/sửa lịch làm việc đơn lẻ */}
             <Modal
                 open={isModalOpen}
-                title={editingRecord ? "Cập nhật lịch làm việc" : "Thêm lịch làm việc"}
+                title={editingRecord ? t("workSchedule.editTitle") : t("workSchedule.addTitle")}
                 onCancel={() => {
                     setModalOpen(false);
                     setEditingRecord(null);
                     setSelectedCell(null);
                 }}
                 onOk={handleModalOk}
-                okText={editingRecord ? "Lưu" : "Thêm"}
-                cancelText="Hủy"
+                okText={editingRecord ? t("common.save") : t("common.add")}
+                cancelText={t("common.cancel")}
                 footer={(_, { OkBtn, CancelBtn }) => (
                     <div className="flex justify-between">
                         {editingRecord && (
                             <Popconfirm
-                                title="Xoá lịch làm việc này?"
+                                title={t("workSchedule.deleteConfirm")}
                                 onConfirm={handleDelete}
                             >
                                 <Button
                                     danger
                                     icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}
                                 >
-                                    Xoá
+                                    {t("common.delete")}
                                 </Button>
                             </Popconfirm>
                         )}
@@ -854,9 +856,9 @@ export const WorkSchedulePage = () => {
             >
                 <Form<WorkScheduleFormValues> layout="vertical" form={form}>
                     <Form.Item
-                        label="Nhân viên"
+                        label={t("salary.table.employee")}
                         name="employeeId"
-                        rules={[{ required: true, message: "Chọn nhân viên" }]}
+                        rules={[{ required: true, message: t("contract.selectEmployee") }]}
                     >
                         <Select
                             showSearch
@@ -869,17 +871,17 @@ export const WorkSchedulePage = () => {
                     </Form.Item>
 
                     <Form.Item
-                        label="Ngày làm việc"
+                        label={t("workSchedule.workDate")}
                         name="date"
-                        rules={[{ required: true, message: "Chọn ngày" }]}
+                        rules={[{ required: true, message: t("overtime.selectDate") }]}
                     >
                         <DatePicker style={{ width: "100%" }} format="YYYY-MM-DD" />
                     </Form.Item>
 
                     <Form.Item
-                        label="Ca làm"
+                        label={t("workSchedule.shift")}
                         name="shiftTemplateId"
-                        rules={[{ required: true, message: "Chọn ca làm" }]}
+                        rules={[{ required: true, message: t("workSchedule.selectShift") }]}
                     >
                         <Select
                             showSearch
@@ -892,7 +894,7 @@ export const WorkSchedulePage = () => {
                         />
                     </Form.Item>
 
-                    <Form.Item label="Ghi chú" name="note">
+                    <Form.Item label={t("common.note")} name="note">
                         <Input.TextArea rows={3} />
                     </Form.Item>
                 </Form>
@@ -901,20 +903,20 @@ export const WorkSchedulePage = () => {
             {/* Modal BULK CREATE */}
             <Modal
                 open={bulkCreateOpen}
-                title="Tạo lịch làm việc cho nhiều nhân viên"
+                title={t("workSchedule.bulkCreate")}
                 onCancel={() => {
                     setBulkCreateOpen(false);
                     bulkCreateForm.resetFields();
                 }}
                 onOk={handleBulkCreateOk}
-                okText="Tạo lịch"
-                cancelText="Hủy"
+                okText={t("workSchedule.createSchedule")}
+                cancelText={t("common.cancel")}
             >
                 <Form<BulkCreateFormValues> layout="vertical" form={bulkCreateForm}>
-                    <Form.Item label="Phòng ban" name="departmentId">
+                    <Form.Item label={t("employee.departmentShort")} name="departmentId">
                         <Select
                             allowClear
-                            placeholder="Chọn phòng ban (tuỳ chọn)"
+                            placeholder={t("workSchedule.selectDepartmentOptional")}
                             options={departments.map((d: any) => ({
                                 label: d.name,
                                 value: d.id,
@@ -922,11 +924,11 @@ export const WorkSchedulePage = () => {
                         />
                     </Form.Item>
 
-                    <Form.Item label="Nhân viên" name="employeeIds">
+                    <Form.Item label={t("salary.table.employee")} name="employeeIds">
                         <Select
                             mode="multiple"
                             allowClear
-                            placeholder="Chọn một hoặc nhiều nhân viên (tuỳ chọn)"
+                            placeholder={t("workSchedule.selectEmployeesOptional")}
                             showSearch
                             optionFilterProp="label"
                             options={employees.map((e: any) => ({
@@ -937,36 +939,36 @@ export const WorkSchedulePage = () => {
                     </Form.Item>
 
                     <Form.Item
-                        label="Khoảng ngày áp dụng"
+                        label={t("workSchedule.dateRange")}
                         name="range"
-                        rules={[{ required: true, message: "Chọn khoảng ngày" }]}
+                        rules={[{ required: true, message: t("workSchedule.dateRangeRequired") }]}
                     >
                         <RangePicker style={{ width: "100%" }} format="YYYY-MM-DD" />
                     </Form.Item>
 
-                    <Form.Item label="Ngày trong tuần" name="daysOfWeek">
+                    <Form.Item label={t("workSchedule.daysOfWeek")} name="daysOfWeek">
                         <Checkbox.Group
                             options={[
-                                { label: "CN", value: 0 },
-                                { label: "Th 2", value: 1 },
-                                { label: "Th 3", value: 2 },
-                                { label: "Th 4", value: 3 },
-                                { label: "Th 5", value: 4 },
-                                { label: "Th 6", value: 5 },
-                                { label: "Th 7", value: 6 },
+                                { label: (t("workSchedule.weekdaysLong", { returnObjects: true }) as string[])[0], value: 0 },
+                                { label: (t("workSchedule.weekdaysLong", { returnObjects: true }) as string[])[1], value: 1 },
+                                { label: (t("workSchedule.weekdaysLong", { returnObjects: true }) as string[])[2], value: 2 },
+                                { label: (t("workSchedule.weekdaysLong", { returnObjects: true }) as string[])[3], value: 3 },
+                                { label: (t("workSchedule.weekdaysLong", { returnObjects: true }) as string[])[4], value: 4 },
+                                { label: (t("workSchedule.weekdaysLong", { returnObjects: true }) as string[])[5], value: 5 },
+                                { label: (t("workSchedule.weekdaysLong", { returnObjects: true }) as string[])[6], value: 6 },
                             ]}
                         />
                     </Form.Item>
 
                     <Form.Item
-                        label="Ca làm"
+                        label={t("workSchedule.shift")}
                         name="shiftTemplateId"
-                        rules={[{ required: true, message: "Chọn ca làm" }]}
+                        rules={[{ required: true, message: t("workSchedule.selectShift") }]}
                     >
                         <Select
                             showSearch
                             optionFilterProp="label"
-                            placeholder="Chọn ca làm"
+                            placeholder={t("workSchedule.selectShift")}
                             options={templates.map((t: ShiftTemplate) => ({
                                 label: `${t.code} – ${t.name}`,
                                 value: t.id,
@@ -974,7 +976,7 @@ export const WorkSchedulePage = () => {
                         />
                     </Form.Item>
 
-                    <Form.Item label="Ghi chú" name="note">
+                    <Form.Item label={t("common.note")} name="note">
                         <Input.TextArea rows={3} />
                     </Form.Item>
 
@@ -983,7 +985,7 @@ export const WorkSchedulePage = () => {
                         valuePropName="checked"
                         initialValue={true}
                     >
-                        <Checkbox>Ghi đè lịch cũ nếu trùng</Checkbox>
+                        <Checkbox>{t("workSchedule.overwrite")}</Checkbox>
                     </Form.Item>
                 </Form>
             </Modal>
@@ -991,20 +993,20 @@ export const WorkSchedulePage = () => {
             {/* Modal BULK DELETE */}
             <Modal
                 open={bulkDeleteOpen}
-                title="Xoá lịch làm việc hàng loạt"
+                title={t("workSchedule.bulkDelete")}
                 onCancel={() => {
                     setBulkDeleteOpen(false);
                     bulkDeleteForm.resetFields();
                 }}
                 onOk={handleBulkDeleteOk}
-                okText="Xoá lịch"
-                cancelText="Hủy"
+                okText={t("workSchedule.deleteSchedule")}
+                cancelText={t("common.cancel")}
             >
                 <Form<BulkDeleteFormValues> layout="vertical" form={bulkDeleteForm}>
-                    <Form.Item label="Phòng ban" name="departmentId">
+                    <Form.Item label={t("employee.departmentShort")} name="departmentId">
                         <Select
                             allowClear
-                            placeholder="Chọn phòng ban (tuỳ chọn)"
+                            placeholder={t("workSchedule.selectDepartmentOptional")}
                             options={departments.map((d: any) => ({
                                 label: d.name,
                                 value: d.id,
@@ -1012,11 +1014,11 @@ export const WorkSchedulePage = () => {
                         />
                     </Form.Item>
 
-                    <Form.Item label="Nhân viên" name="employeeIds">
+                    <Form.Item label={t("salary.table.employee")} name="employeeIds">
                         <Select
                             mode="multiple"
                             allowClear
-                            placeholder="Chọn một hoặc nhiều nhân viên (tuỳ chọn)"
+                            placeholder={t("workSchedule.selectEmployeesOptional")}
                             showSearch
                             optionFilterProp="label"
                             options={employees.map((e: any) => ({
@@ -1027,9 +1029,9 @@ export const WorkSchedulePage = () => {
                     </Form.Item>
 
                     <Form.Item
-                        label="Khoảng ngày cần xoá"
+                        label={t("workSchedule.deleteRange")}
                         name="range"
-                        rules={[{ required: true, message: "Chọn khoảng ngày" }]}
+                        rules={[{ required: true, message: t("workSchedule.dateRangeRequired") }]}
                     >
                         <RangePicker style={{ width: "100%" }} format="YYYY-MM-DD" />
                     </Form.Item>

@@ -15,6 +15,8 @@ import TaskPage from './pages/Unused/task.tsx';
 import GoalDetail from './components/goal/goalDetail/goalDetail.tsx';
 import Analytics from './pages/Unused/analytics.tsx';
 import { ThemeProvider } from './components/context/ThemeContext.tsx';
+import { AppProviders } from './components/context/AppProviders.tsx';
+import './i18n';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import LoginPage from './pages/LoginPage/login.tsx';
 import ProfilePage from './pages/Unused/Profile.tsx';
@@ -165,7 +167,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <AuthWrapper>
       <ThemeProvider>
-        <RouterProvider router={router} />
+        <AppProviders>
+          <RouterProvider router={router} />
+        </AppProviders>
       </ThemeProvider>
     </AuthWrapper>
   </QueryClientProvider>

@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { createRewardPenaltyAPI, deleteRewardPenaltyAPI, fetchRewardPenaltyAPI, filterRewardPenaltyAPI, updateRewardPenaltyAPI } from "src/services/api.services";
 import { PaginationMeta } from "src/types/api";
@@ -89,7 +90,7 @@ export const useRewardPenaltyStore = create<RewardPenaltyStore>((set, get) => ({
                 });
             }
             else {
-                const message = res.data?.message || res.message || "Xóa thưởng/phạt thất bại";
+                const message = res.data?.message || res.message || i18n.t("common.deleteFailed");
                 throw new Error(message);
             }
         } catch (err: any) {

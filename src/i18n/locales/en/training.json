@@ -1,0 +1,27 @@
+{
+  "status": {
+    "learning": "In progress",
+    "completed": "Completed",
+    "notCompleted": "Not completed",
+    "failed": "Failed"
+  },
+  "courseLabel": "Course",
+  "score": "Score",
+  "searchPlaceholder": "Search by employee name...",
+  "deleteConfirm": "Are you sure you want to delete?",
+  "selectHint": "Select a record to view details.",
+  "allocSuccess": "Assigned successfully!",
+  "allocFailed": "Assignment failed!",
+  "reasonMissing": "You haven't entered a reason!",
+  "unassignSuccess": "Removed from the course!",
+  "unassignFailed": "Failed to remove from the course!",
+  "allocEmployees": "Assign employees",
+  "searchByName": "Search by name...",
+  "notYetLearners": "Employees not yet in this course",
+  "reasonPlaceholder": "Enter a reason...",
+  "alloc": "Assign",
+  "learners": "Employees in this course",
+  "removeConfirm": "Are you sure you want to remove this employee from the course?",
+  "allocTitle": "Assign employees to course {{course}}",
+  "scoreValue": "Score: {{score}}"
+}

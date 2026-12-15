@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { Table, Button, Space, Input, Modal, Form, Typography, notification, Popconfirm, Descriptions, Card, List, Pagination, Row, Col, message, } from "antd";
 import { useSearchParams, useOutletContext, useNavigate } from "react-router-dom";
@@ -13,6 +14,7 @@ import { useExcelStore } from "src/stores/report/excel";
 const { Title } = Typography;
 
 export const CoursePage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"dashboard" | "list" | "detail">("dashboard");
     const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -40,12 +42,12 @@ export const CoursePage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số khóa học: <span>{meta?.total || 0}</span>
+                    {t("course.total")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     // CRUD 
     const handleEditToggle = () => {
@@ -72,18 +74,18 @@ export const CoursePage = () => {
         });
 
         if (Object.keys(changed).length === 0) {
-            notification.info({ message: "Không có thay đổi để cập nhật" });
+            notification.info({ message: t("common.noChanges") });
             return;
         }
 
         try {
             await updateCourse!(selectedCourse.id, changed);
-            notification.success({ message: "Cập nhật khóa học thành công!" });
+            notification.success({ message: t("course.updateSuccess") });
             setSelectedCourse({ ...selectedCourse, ...changed });
             setIsEditing(false);
             fetchCourses(currentPage, currentSize);
         } catch (err) {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -91,13 +93,13 @@ export const CoursePage = () => {
         if (!selectedCourse?.id) return;
         try {
             await deleteCourse!(selectedCourse.id);
-            notification.success({ message: "Xóa khóa học thành công!" });
+            notification.success({ message: t("course.deleteSuccess") });
             setSelectedCourse(null);
             fetchCourses(currentPage, currentSize);
         } catch (err: any) {
             notification.error({
-                message: "Xóa khóa học thất bại!",
-                description: err?.message || "Có lỗi xảy ra khi xóa khóa học!",
+                message: t("course.deleteFailed"),
+                description: err?.message || t("course.deleteError"),
             });
         }
     };
@@ -106,12 +108,12 @@ export const CoursePage = () => {
         try {
             const values = await form.validateFields();
             await addCourse!(values);
-            notification.success({ message: "Thêm khóa học thành công!" });
+            notification.success({ message: t("course.createSuccess") });
             form.resetFields();
             setModalOpen(false);
             fetchCourses(currentPage, currentSize);
         } catch (err) {
-            notification.error({ message: "Thêm khóa học thất bại!" });
+            notification.error({ message: t("course.createFailed") });
         }
     };
 
@@ -122,12 +124,12 @@ export const CoursePage = () => {
     };
 
     const columns = [
-        { title: "Tên khóa học", dataIndex: "name", key: "name" },
-        { title: "Ngưỡng đạt (%)", dataIndex: "passThreshold", key: "passThreshold" },
-        { title: "Số câu hỏi", dataIndex: "questionCount", key: "questionCount" },
-        { title: "Mã lớp", dataIndex: "classCode", key: "classCode", render: (text: string | null) => text || "Chưa có" },
+        { title: t("course.name"), dataIndex: "name", key: "name" },
+        { title: t("course.passThreshold"), dataIndex: "passThreshold", key: "passThreshold" },
+        { title: t("course.questionCount"), dataIndex: "questionCount", key: "questionCount" },
+        { title: t("course.classCode"), dataIndex: "classCode", key: "classCode", render: (text: string | null) => text || t("course.none") },
         {
-            title: "Ngày tạo",
+            title: t("request.createdAt"),
             dataIndex: "createdAt",
             key: "createdAt",
             render: (text: string) => new Date(text).toLocaleDateString(),
@@ -141,11 +143,11 @@ export const CoursePage = () => {
     const { downloadTrainingResults, downloadCourseSummaryReport } = useExcelStore();
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== Toolbar ===== */}
             <div className="flex items-center justify-between mb-4">
                 <Input
-                    placeholder="Tìm kiếm khóa học..."
+                    placeholder={t("course.searchPlaceholder")}
                     prefix={<IconWrapper Icon={Search} />}
                     style={{ width: 320 }}
                     value={searchText}
@@ -177,7 +179,7 @@ export const CoursePage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm khóa học
+                        {t("course.add")}
                     </Button>
 
                     <Button
@@ -191,7 +193,7 @@ export const CoursePage = () => {
                             downloadCourseSummaryReport();
                         }}
                     >
-                        Xuất danh sách ra file Excel
+                        {t("course.exportList")}
                     </Button>
                 </Space>
             </div>
@@ -202,7 +204,7 @@ export const CoursePage = () => {
                     <div style={{ padding: "12px 0" }}>
                         <div style={{ marginBottom: 16 }}>
                             <Title level={4} style={{ margin: 0 }}>
-                                Danh sách khóa học
+                                {t("course.listTitle")}
                             </Title>
                         </div>
 
@@ -225,7 +227,7 @@ export const CoursePage = () => {
                                             style={{ borderRadius: 16 }}
                                         > */}
                                         <div
-                                            className="p-4 flex flex-col flex-1 overflow-hidden bg-white rounded-lg 
+                                            className="p-4 flex flex-col flex-1 overflow-hidden bg-[var(--surface)] rounded-lg 
                                                     [box-shadow:rgba(99,99,99,0.2)_0px_2px_8px_0px]
                                                     hover:[box-shadow:rgba(0,0,0,0.05)_0px_6px_24px_0px,rgba(0,0,0,0.08)_0px_0px_0px_1px]
                                                     transition-shadow duration-200 cursor-pointer"
@@ -247,26 +249,26 @@ export const CoursePage = () => {
                                             <div className="flex flex-col justify-between flex-1 p-4">
                                                 <div>
                                                     <h3 className="mb-2 text-lg font-semibold line-clamp-2 min-h-[3.5rem]">{course.name}</h3>
-                                                    <p>Ngưỡng đạt: {course.passThreshold}%</p>
-                                                    <p>Số câu hỏi: {course.questionCount}</p>
+                                                    <p>{t("course.passThresholdValue", { value: course.passThreshold })}</p>
+                                                    <p>{t("course.questionCountValue", { count: course.questionCount })}</p>
                                                     <div className="flex items-center gap-2">
-                                                        <p>Mã lớp: {course.classCode || "Chưa có"}</p>
+                                                        <p>{t("course.classCode")}: {course.classCode || t("course.none")}</p>
 
                                                         {course.classCode && (
                                                             <button
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     navigator.clipboard.writeText(course.classCode!)
-                                                                    message.success("Copied mã lớp thành công!");
+                                                                    message.success(t("course.copySuccess"));
                                                                 }}
                                                                 className="text-sm text-blue-600 hover:text-blue-800"
-                                                                title="Copy mã lớp"
+                                                                title={t("course.copyCode")}
                                                             >
                                                                 <IconWrapper Icon={Copy} className="cursor-pointer" />
                                                             </button>
                                                         )}
                                                     </div>
-                                                    <p className="text-gray-500">{new Date(course.createdAt).toLocaleDateString()}</p>
+                                                    <p className="text-[var(--text-muted)]">{new Date(course.createdAt).toLocaleDateString()}</p>
                                                 </div>
 
                                                 <div className="mt-3 text-right">
@@ -279,7 +281,7 @@ export const CoursePage = () => {
                                                             setViewMode("detail");
                                                         }}
                                                     >
-                                                        Chi tiết
+                                                        {t("common.detail")}
                                                     </Button>
                                                 </div>
                                             </div>
@@ -332,7 +334,7 @@ export const CoursePage = () => {
                                             onClick={() => setSelectedCourse(item)}
                                             style={{
                                                 cursor: "pointer",
-                                                background: selectedCourse?.id === item.id ? "#e6f4ff" : "transparent",
+                                                background: selectedCourse?.id === item.id ? "var(--surface-selected)" : "transparent",
                                                 borderRadius: 6,
                                                 padding: 8,
                                             }}
@@ -340,7 +342,7 @@ export const CoursePage = () => {
                                             <div>
                                                 <div style={{ fontWeight: 600 }}>{item.name}</div>
                                                 <div style={{ fontSize: 12, color: "#888" }}>
-                                                    {item.questionCount} câu hỏi
+                                                    {t("course.questionsCount", { count: item.questionCount })}
                                                 </div>
                                             </div>
                                         </List.Item>
@@ -377,19 +379,19 @@ export const CoursePage = () => {
                                                     onClick={handleEditToggle}
                                                 />
                                                 <Popconfirm
-                                                    title="Xóa khóa học"
-                                                    description="Bạn có chắc muốn xóa khóa học này?"
+                                                    title={t("course.deleteTitle")}
+                                                    description={t("course.deleteConfirm")}
                                                     onConfirm={confirmDelete}
                                                 >
                                                     <Button danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}>
-                                                        Xóa
+                                                        {t("common.delete")}
                                                     </Button>
                                                 </Popconfirm>
                                             </Space>
                                         </div>
 
                                         <Descriptions bordered column={1} size="middle">
-                                            <Descriptions.Item label="Ngưỡng đạt (%)">
+                                            <Descriptions.Item label={t("course.passThreshold")}>
                                                 {isEditing ? (
                                                     <Input
                                                         type="number"
@@ -402,7 +404,7 @@ export const CoursePage = () => {
                                                     selectedCourse.passThreshold
                                                 )}
                                             </Descriptions.Item>
-                                            <Descriptions.Item label="Mã lớp">
+                                            <Descriptions.Item label={t("course.classCode")}>
                                                 {isEditing ? (
                                                     <Input
                                                         value={editedCourse?.classCode || ""}
@@ -412,10 +414,10 @@ export const CoursePage = () => {
                                                     selectedCourse.classCode || "—"
                                                 )}
                                             </Descriptions.Item>
-                                            <Descriptions.Item label="Số câu hỏi">
+                                            <Descriptions.Item label={t("course.questionCount")}>
                                                 {selectedCourse.questionCount}
                                             </Descriptions.Item>
-                                            <Descriptions.Item label="Ngày tạo">
+                                            <Descriptions.Item label={t("request.createdAt")}>
                                                 {new Date(selectedCourse.createdAt).toLocaleString()}
                                             </Descriptions.Item>
                                         </Descriptions>
@@ -426,7 +428,7 @@ export const CoursePage = () => {
                                                     icon={<Ban size={16} />}
                                                     onClick={handleCancel}
                                                 >
-                                                    Hủy
+                                                    {t("common.cancel")}
                                                 </Button>
                                                 <Button
                                                     type="primary"
@@ -434,7 +436,7 @@ export const CoursePage = () => {
                                                     onClick={handleUpdate}
                                                     className="ml-3"
                                                 >
-                                                    Cập nhật
+                                                    {t("common.update")}
                                                 </Button>
                                             </div>
                                         )}
@@ -446,7 +448,7 @@ export const CoursePage = () => {
                                             onClick={() => navigate(`/courses/${selectedCourse.id}/questions`)}
                                             className="w-full mt-4"
                                         >
-                                            Tạo đề thi cho khóa học
+                                            {t("course.createExam")}
                                         </Button>
                                         <Button
                                             color="cyan"
@@ -459,7 +461,7 @@ export const CoursePage = () => {
                                             }}
                                             className="w-full mt-4"
                                         >
-                                            Xuất kết quả đào tạo ra Excel
+                                            {t("course.exportResults")}
                                         </Button>
 
                                         <Button
@@ -471,11 +473,11 @@ export const CoursePage = () => {
                                             }
                                             className="w-full mt-4"
                                         >
-                                            Xem danh sách học viên đã học khóa này
+                                            {t("course.viewLearners")}
                                         </Button>
                                     </>
                                 ) : (
-                                    <p>Chọn một khóa học để xem chi tiết.</p>
+                                    <p>{t("course.selectHint")}</p>
                                 )}
                             </Card>
                         </div>
@@ -483,18 +485,18 @@ export const CoursePage = () => {
 
             {/* Thêm mới khóa học */}
             <Modal
-                title="Thêm khóa học mới"
+                title={t("course.addTitle")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form form={form} layout="vertical">
                     <Form.Item
-                        label="Tên khóa học"
+                        label={t("course.name")}
                         name="name"
-                        rules={[{ required: true, message: "Vui lòng nhập tên khóa học!" }]}
+                        rules={[{ required: true, message: t("course.nameRequired") }]}
                     >
                         {/* <Input /> */}
                         <Input.TextArea
@@ -503,10 +505,10 @@ export const CoursePage = () => {
                             showCount
                         />
                     </Form.Item>
-                    <Form.Item label="Ngưỡng đạt (%)" name="passThreshold" initialValue={70}>
+                    <Form.Item label={t("course.passThreshold")} name="passThreshold" initialValue={70}>
                         <Input type="number" />
                     </Form.Item>
-                    <Form.Item label="Mã lớp (Classroom)" name="classCode">
+                    <Form.Item label={t("course.classCodeLong")} name="classCode">
                         <Input />
                     </Form.Item>
                 </Form>

@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import { fetchWorkSchedulesAPI, createWorkScheduleAPI, updateWorkScheduleAPI, deleteWorkScheduleAPI, bulkCreateWorkScheduleAPI, bulkDeleteWorkScheduleAPI, } from "src/services/api.services";
@@ -84,7 +85,7 @@ export const useWorkScheduleStore = create<WorkScheduleStore>((set, get) => {
             try {
                 const res = await updateWorkScheduleAPI(id, payload);
                 if (!Array.isArray(res.data)) {
-                    throw new Error(res.message || "Lỗi API không xác định");
+                    throw new Error(res.message || i18n.t("common.unknownError"));
                 }
                 const updated = extractEntity(res) ?? {};
 
@@ -107,7 +108,7 @@ export const useWorkScheduleStore = create<WorkScheduleStore>((set, get) => {
                     });
                 }
                 else {
-                    const message = res.data?.message || res.message || "Xóa lịch làm việc thất bại";
+                    const message = res.data?.message || res.message || i18n.t("common.deleteFailed");
                     throw new Error(message);
                 }
             } catch (error) {

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, Form, FormProps, Input, notification } from "antd";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -15,14 +16,15 @@ const onFinishFailed: FormProps<FieldType>['onFinishFailed'] = (errorInfo) => {
 
 
 export const GuidePage = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
 
     const onFinish: FormProps<FieldType>['onFinish'] = async (values) => {
         if (values.newPassword !== values.confirmPassword) {
             notification.error({
-                message: "Xác nhận mật khẩu không khớp!",
-                description: "Vui lòng kiểm tra lại mật khẩu mới.",
+                message: t("guide.confirmMismatch"),
+                description: t("guide.checkNew"),
             });
             return;
         }
@@ -34,8 +36,8 @@ export const GuidePage = () => {
 
             if (res?.success && res?.statusCode === 200) {
                 notification.success({
-                    message: "Đổi mật khẩu thành công",
-                    description: res?.message || "Bạn sẽ được chuyển về trang đăng nhập.",
+                    message: t("guide.changeSuccess"),
+                    description: res?.message || t("guide.redirectLogin"),
                 });
 
                 // Lưu flag đánh dấu đã đổi mật khẩu lần đầu
@@ -44,18 +46,18 @@ export const GuidePage = () => {
                 setTimeout(() => navigate("/login"), 1200);
             } else {
                 notification.error({
-                    message: "Đổi mật khẩu thất bại",
-                    description: res?.message || "Không thể đổi mật khẩu.",
+                    message: t("guide.changeFailed"),
+                    description: res?.message || t("guide.cannotChange"),
                 });
             }
         } catch (error: any) {
             console.error("Change password failed:", error);
             notification.error({
-                message: "Lỗi khi đổi mật khẩu",
+                message: t("guide.changeError"),
                 description:
                     error?.response?.data?.message ||
                     error?.message ||
-                    "Vui lòng kiểm tra lại mật khẩu cũ.",
+                    t("guide.checkOld"),
             });
         } finally {
             setLoading(false);
@@ -65,11 +67,11 @@ export const GuidePage = () => {
 
     return <div style={{ padding: 24, maxWidth: 600, margin: "0 auto" }}>
         <div className="mb-3 title-guide">
-            <h1 className="mb-3 text-3xl font-bold text-[var(--text-color)]">Hướng dẫn đổi mật khẩu lần đầu</h1>
+            <h1 className="mb-3 text-3xl font-bold text-[var(--text-color)]">{t("guide.title")}</h1>
             <p className="text-[var(--text-color)]">
-                Sau khi được cấp tài khoản, vui lòng đổi mật khẩu ngay để đảm bảo an toàn.
+                {t("guide.intro1")}
                 <br />
-                Mật khẩu mới cần có ít nhất 6 ký tự và dễ nhớ.
+                {t("guide.intro2")}
             </p>
         </div>
 
@@ -80,41 +82,41 @@ export const GuidePage = () => {
             autoComplete="off"
         >
             <Form.Item<FieldType>
-                label={<span className="text-[var(--text-color)]">Mật khẩu cũ</span>}
+                label={<span className="text-[var(--text-color)]">{t("guide.oldPassword")}</span>}
                 name="currentPassword"
-                rules={[{ required: true, message: "Vui lòng nhập mật khẩu cũ!" }]}
+                rules={[{ required: true, message: t("guide.oldRequired") }]}
             >
-                <Input.Password placeholder="Nhập mật khẩu cũ" />
+                <Input.Password placeholder={t("guide.oldPlaceholder")} />
             </Form.Item>
 
             <Form.Item<FieldType>
-                label={<span className="text-[var(--text-color)]">Mật khẩu mới</span>}
+                label={<span className="text-[var(--text-color)]">{t("guide.newPassword")}</span>}
                 name="newPassword"
                 rules={[
-                    { required: true, message: "Vui lòng nhập mật khẩu mới!" },
-                    { min: 6, message: "Mật khẩu mới phải có ít nhất 6 ký tự" },
+                    { required: true, message: t("guide.newRequired") },
+                    { min: 6, message: t("guide.newMin") },
                 ]}
             >
-                <Input.Password placeholder="Nhập mật khẩu mới" />
+                <Input.Password placeholder={t("guide.newPlaceholder")} />
             </Form.Item>
 
             <Form.Item<FieldType>
-                label={<span className="text-[var(--text-color)]">Xác nhận mật khẩu mới</span>}
+                label={<span className="text-[var(--text-color)]">{t("guide.confirmPassword")}</span>}
                 name="confirmPassword"
                 dependencies={["newPassword"]}
                 rules={[
-                    { required: true, message: "Vui lòng nhập lại mật khẩu mới!" },
+                    { required: true, message: t("guide.confirmRequired") },
                     ({ getFieldValue }) => ({
                         validator(_, value) {
                             if (!value || getFieldValue("newPassword") === value) {
                                 return Promise.resolve();
                             }
-                            return Promise.reject(new Error("Mật khẩu xác nhận không khớp!"));
+                            return Promise.reject(new Error(t("guide.confirmNotMatch")));
                         },
                     }),
                 ]}
             >
-                <Input.Password placeholder="Nhập lại mật khẩu mới" />
+                <Input.Password placeholder={t("guide.confirmPlaceholder")} />
             </Form.Item>
 
             <Form.Item>
@@ -126,7 +128,7 @@ export const GuidePage = () => {
                     loading={loading}
                     block
                 >
-                    Đổi mật khẩu
+                    {t("guide.submit")}
                 </Button>
             </Form.Item>
         </Form>

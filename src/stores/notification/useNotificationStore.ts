@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { create } from "zustand";
 import {
     fetchNotificationsAPI,
@@ -63,7 +64,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => {
             try {
                 const res = await fetchNotificationsAPI(current, pageSize, q);
                 if (!Array.isArray(res.data)) {
-                    throw new Error(res.message || "Lỗi API không xác định");
+                    throw new Error(res.message || i18n.t("common.unknownError"));
                 }
                 const block = res.data[0];
 
@@ -83,12 +84,12 @@ export const useNotificationStore = create<NotificationStore>((set, get) => {
 
                 const res = await createNotificationAPI({ type, title, content, actionUrl, targetUserIds });
                 // if (!Array.isArray(res.data)) {
-                //     throw new Error(res.message || "Lỗi API không xác định");
+                //     throw new Error(res.message || i18n.t("common.unknownError"));
                 // }
 
                 console.log(">>> check success: ", res);
                 if (!res?.data?.success) {
-                    throw new Error(res?.data?.message || "API trả về lỗi.");
+                    throw new Error(res?.data?.message || i18n.t("common.unknownError"));
                 }
             } catch (err) {
                 throw err;
@@ -101,7 +102,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => {
                 const res = await updateNotificationAPI(id, { type, title, content, actionUrl, targetUserIds, userId, });
 
                 if (!res?.data?.success) {
-                    throw new Error(res?.message || "API trả về lỗi.");
+                    throw new Error(res?.message || i18n.t("common.unknownError"));
                 }
 
             } catch (err) {
@@ -113,7 +114,7 @@ export const useNotificationStore = create<NotificationStore>((set, get) => {
         //     try {
         //         const res = await deleteNotificationAPI(id, userDeleteId ?? "");
         //         if (!res?.data?.success) {
-        //             throw new Error(res?.message || "API trả về lỗi.");
+        //             throw new Error(res?.message || i18n.t("common.unknownError"));
         //         }
         //         set({
         //             notifications: get().notifications.filter((n) => n.id !== id),

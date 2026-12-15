@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
     Modal,
     Input,
@@ -20,6 +21,7 @@ import { useDepartmentStore } from "src/stores/useDepartmentStore";
 import { usePositionStore } from "src/stores/usePositionStore";
 
 export default function EmployeeAdd() {
+    const { t } = useTranslation();
     const { addEmployee, setModalOpen } = useEmployeeStore();
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(false);
@@ -77,7 +79,7 @@ export default function EmployeeAdd() {
         try {
             const values = await form.validateFields();
             if (!fileList[0]) {
-                notification.warning({ message: "Vui lòng chọn ảnh đại diện!" });
+                notification.warning({ message: t("employee.avatarRequired") });
                 return;
             }
 
@@ -120,7 +122,7 @@ export default function EmployeeAdd() {
 
             setLoading(true);
             await addEmployee!(formData as any); // Gọi hàm trong store
-            notification.success({ message: "Thêm nhân viên thành công!" });
+            notification.success({ message: t("employee.createSuccess") });
             setModalOpen(false);
             form.resetFields();
             setFileList([]);
@@ -129,7 +131,7 @@ export default function EmployeeAdd() {
         } catch (err: any) {
             console.error(err);
             notification.error({
-                message: "Tạo nhân viên thất bại",
+                message: t("employee.createFailed"),
                 description: err?.response?.data?.message || err.message,
             });
         } finally {
@@ -145,11 +147,11 @@ export default function EmployeeAdd() {
     return (
         <Modal
             open
-            title="Thêm nhân viên mới"
+            title={t("employee.addTitle")}
             onOk={handleSubmit}
             onCancel={() => setModalOpen(false)}
             confirmLoading={loading}
-            okText="TẠO"
+            okText={t("employee.createUpper")}
             maskClosable={false}
             destroyOnClose
             width="80vw"
@@ -157,19 +159,19 @@ export default function EmployeeAdd() {
             <Form layout="horizontal" form={form} className="text-2xl" labelCol={{ span: 4 }} wrapperCol={{ span: 20 }}>
                 <Splitter style={{}}>
                     <Splitter.Panel defaultSize="50%" min="20%" max="70%" style={{ paddingRight: 16 }}>
-                        <Form.Item name="fullName" label="Họ và tên" labelAlign="left" rules={[{ required: true }]}>
+                        <Form.Item name="fullName" label={t("employee.fullName")} labelAlign="left" rules={[{ required: true }]}>
                             <Input />
                         </Form.Item>
 
-                        <Form.Item name="gender" label="Giới tính" labelAlign="left" rules={[{ required: true }]}>
+                        <Form.Item name="gender" label={t("employee.gender")} labelAlign="left" rules={[{ required: true }]}>
                             <Radio.Group>
-                                <Radio value={1}>Nam</Radio>
-                                <Radio value={0}>Nữ</Radio>
-                                <Radio value={2}>Khác</Radio>
+                                <Radio value={1}>{t("employee.male")}</Radio>
+                                <Radio value={0}>{t("employee.female")}</Radio>
+                                <Radio value={2}>{t("employee.other")}</Radio>
                             </Radio.Group>
                         </Form.Item>
 
-                        <Form.Item name="dob" label="Ngày sinh" labelAlign="left" rules={[{ required: true }]}>
+                        <Form.Item name="dob" label={t("employee.dob")} labelAlign="left" rules={[{ required: true }]}>
                             <DatePicker style={{ width: "100%" }} />
                         </Form.Item>
 
@@ -183,36 +185,36 @@ export default function EmployeeAdd() {
 
                         <Form.Item
                             name="phone"
-                            label="Số điện thoại"
+                            label={t("employee.phone")}
                             labelAlign="left"
                             rules={[
-                                { required: true, message: "Vui lòng nhập số điện thoại" },
+                                { required: true, message: t("employee.phoneRequired") },
                                 {
                                     pattern: /^[0-9]+$/,
-                                    message: "Số điện thoại chỉ được chứa số",
+                                    message: t("employee.phoneDigits"),
                                 },
                                 {
                                     min: 9,
                                     max: 11,
-                                    message: "Số điện thoại phải từ 9 đến 11 ký tự",
+                                    message: t("employee.phoneLength"),
                                 },
                             ]}
                         >
                             <Input maxLength={11} />
                         </Form.Item>
 
-                        <Form.Item name="address" label="Địa chỉ" labelAlign="left" rules={[{ required: true }]}>
+                        <Form.Item name="address" label={t("employee.address")} labelAlign="left" rules={[{ required: true }]}>
                             <Input />
                         </Form.Item>
                     </Splitter.Panel>
                     <Splitter.Panel style={{ paddingLeft: 16 }}>
-                        <Form.Item name="hireDate" label="Ngày vào làm" labelAlign="left" rules={[{ required: true }]}>
+                        <Form.Item name="hireDate" label={t("employee.hireDate")} labelAlign="left" rules={[{ required: true }]}>
                             <DatePicker style={{ width: "100%" }} />
                         </Form.Item>
 
-                        <Form.Item name="departmentId" label="Phòng ban" labelAlign="left" rules={[{ required: true }]}>
+                        <Form.Item name="departmentId" label={t("employee.departmentShort")} labelAlign="left" rules={[{ required: true }]}>
                             <Select
-                                placeholder="Chọn phòng ban"
+                                placeholder={t("employee.selectDepartment")}
                                 options={departmentOptions}
                                 showSearch // cho phép gõ để lọc
                                 optionFilterProp="label"
@@ -222,9 +224,9 @@ export default function EmployeeAdd() {
                             />
                         </Form.Item>
 
-                        <Form.Item name="positionId" label="Vị trí" labelAlign="left" rules={[{ required: true }]}>
+                        <Form.Item name="positionId" label={t("employee.positionShort")} labelAlign="left" rules={[{ required: true }]}>
                             <Select
-                                placeholder="Chọn vị trí"
+                                placeholder={t("employee.selectPosition")}
                                 options={positionOptions}
                                 showSearch // cho phép gõ để lọc
                                 optionFilterProp="label"
@@ -234,11 +236,11 @@ export default function EmployeeAdd() {
                             />
                         </Form.Item>
 
-                        <Form.Item name="status" label="Tình trạng" labelAlign="left" rules={[{ required: true }]}>
-                            <Select placeholder="Chọn tình trạng"
+                        <Form.Item name="status" label={t("employee.status")} labelAlign="left" rules={[{ required: true }]}>
+                            <Select placeholder={t("employee.selectStatus")}
                                 options={[
-                                    { value: 0, label: "Đang làm việc" },
-                                    { value: 1, label: "Nghỉ việc" },
+                                    { value: 0, label: t("employee.working") },
+                                    { value: 1, label: t("employee.resigned") },
                                 ]}
                             />
                         </Form.Item>
@@ -248,7 +250,7 @@ export default function EmployeeAdd() {
                         </Form.Item> */}
 
                         {/* Cách upload File lên backend */}
-                        <Form.Item label="Ảnh đại diện" labelAlign="left">
+                        <Form.Item label={t("employee.avatar")} labelAlign="left">
                             <Upload
                                 listType="picture-card"
                                 onPreview={handlePreview}

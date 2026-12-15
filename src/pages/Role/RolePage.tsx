@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { Table, Button, Space, Input, Modal, Form, Typography, notification, Popconfirm, Descriptions, Card, List, Pagination, Row, Col, Tag, } from "antd";
 import { AlignJustify, PanelLeft, CirclePlus, Edit3, Trash, Ban, Check, Search, Grid2X2 } from "lucide-react";
@@ -10,6 +11,7 @@ import { Role } from "src/types/user/Role";
 const { Title } = Typography;
 
 export const RolePage = () => {
+    const { t } = useTranslation();
 
     const [viewMode, setViewMode] = useState<"dashboard" | "list" | "detail">("dashboard");
     const [selectedRole, setSelectedRole] = useState<Role | null>(null);
@@ -44,11 +46,11 @@ export const RolePage = () => {
     useEffect(() => {
         setHeaderContent(
             <h2 className="text-xl font-bold text-[var(--text-color)]">
-                Tổng số role: <span>{meta?.total || 0}</span>
+                {t("role.total")} <span>{meta?.total || 0}</span>
             </h2>
         );
         return () => setHeaderContent(null);
-    }, [meta?.total]);
+    }, [meta?.total, t]);
 
     // CRUD
     const handleEditToggle = () => {
@@ -77,18 +79,18 @@ export const RolePage = () => {
         });
 
         if (Object.keys(changed).length === 0) {
-            notification.info({ message: "Không có thay đổi để cập nhật" });
+            notification.info({ message: t("common.noChanges") });
             return;
         }
 
         try {
             await updateRole!(selectedRole.id, changed);
-            notification.success({ message: "Cập nhật role thành công!" });
+            notification.success({ message: t("role.updateSuccess") });
             setSelectedRole({ ...selectedRole, ...changed });
             setIsEditing(false);
             fetchRoles(currentPage, currentSize, searchText);
         } catch {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -96,11 +98,11 @@ export const RolePage = () => {
         if (!selectedRole) return;
         try {
             await deleteRole!(selectedRole.id);
-            notification.success({ message: "Xóa role thành công!" });
+            notification.success({ message: t("role.deleteSuccess") });
             setSelectedRole(null);
             fetchRoles(currentPage, currentSize, searchText);
         } catch (error: any) {
-            notification.error({ message: "Xóa thất bại!", description: error.message });
+            notification.error({ message: t("common.deleteFailed"), description: error.message });
         }
     };
 
@@ -108,12 +110,12 @@ export const RolePage = () => {
         try {
             const values = await form.validateFields();
             await addRole(values);
-            notification.success({ message: "Thêm role thành công!" });
+            notification.success({ message: t("role.createSuccess") });
             form.resetFields();
             setModalOpen(false);
             fetchRoles(currentPage, currentSize, searchText);
         } catch {
-            notification.error({ message: "Thêm thất bại!" });
+            notification.error({ message: t("common.createFailed") });
         }
     };
 
@@ -127,10 +129,10 @@ export const RolePage = () => {
     };
 
     const columns = [
-        { title: "Tên role", dataIndex: "name", key: "name" },
-        { title: "Mô tả", dataIndex: "description", key: "description" },
+        { title: t("role.name"), dataIndex: "name", key: "name" },
+        { title: t("common.description"), dataIndex: "description", key: "description" },
         {
-            title: "Số user",
+            title: t("role.userCount"),
             dataIndex: "usersCount",
             key: "usersCount",
             render: (v: number) => <Tag color="blue">{v}</Tag>,
@@ -143,13 +145,13 @@ export const RolePage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
 
             {/* ===== Toolbar ===== */}
             <div className="flex items-center justify-between mb-4">
 
                 <Input
-                    placeholder="Tìm kiếm role..."
+                    placeholder={t("role.searchPlaceholder")}
                     prefix={<IconWrapper Icon={Search} />}
                     style={{ width: 320 }}
                     value={searchText}
@@ -186,7 +188,7 @@ export const RolePage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm role
+                        {t("role.add")}
                     </Button>
                 </Space>
             </div>
@@ -194,7 +196,7 @@ export const RolePage = () => {
             {/* ===== View Dashboard ===== */}
             {viewMode === "dashboard" ? (
                 <div>
-                    <Title level={4}>Danh sách role</Title>
+                    <Title level={4}>{t("role.listTitle")}</Title>
                     <Row gutter={[16, 16]} style={{ marginTop: 8 }}>
                         {roles.map((role) => (
                             <Col key={role.id} xs={24} sm={12} md={8} lg={6}>
@@ -261,7 +263,7 @@ export const RolePage = () => {
                                     style={{
                                         cursor: "pointer",
                                         background:
-                                            selectedRole?.id === item.id ? "#e6f4ff" : "transparent",
+                                            selectedRole?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         borderRadius: 6,
                                         padding: 8,
                                     }}
@@ -309,21 +311,21 @@ export const RolePage = () => {
                                         />
 
                                         <Popconfirm
-                                            title="Xóa role?"
+                                            title={t("role.deleteConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button
                                                 danger
                                                 icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}
                                             >
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
                                 </div>
 
                                 <Descriptions bordered column={1} size="middle">
-                                    <Descriptions.Item label="Mô tả">
+                                    <Descriptions.Item label={t("common.description")}>
                                         {isEditing ? (
                                             <Input
                                                 value={editedRole?.description}
@@ -336,11 +338,11 @@ export const RolePage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Số user">
+                                    <Descriptions.Item label={t("role.userCount")}>
                                         <Tag color="blue">{selectedRole.usersCount}</Tag>
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Các quyền">
+                                    <Descriptions.Item label={t("role.permissions")}>
                                         <List
                                             size="small"
                                             dataSource={selectedRole.permissions}
@@ -360,7 +362,7 @@ export const RolePage = () => {
                                             icon={<Ban size={16} />}
                                             onClick={handleCancel}
                                         >
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
                                         <Button
                                             type="primary"
@@ -368,13 +370,13 @@ export const RolePage = () => {
                                             onClick={handleUpdate}
                                             className="ml-3"
                                         >
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn một role để xem chi tiết.</p>
+                            <p>{t("role.selectHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -382,23 +384,23 @@ export const RolePage = () => {
 
             {/* ===== Modal Add Role ===== */}
             <Modal
-                title="Thêm role"
+                title={t("role.add")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form layout="vertical" form={form}>
                     <Form.Item
-                        label="Tên role"
+                        label={t("role.name")}
                         name="name"
-                        rules={[{ required: true, message: "Vui lòng nhập tên role!" }]}
+                        rules={[{ required: true, message: t("role.nameRequired") }]}
                     >
                         <Input />
                     </Form.Item>
 
-                    <Form.Item label="Mô tả" name="description">
+                    <Form.Item label={t("common.description")} name="description">
                         <Input.TextArea rows={3} />
                     </Form.Item>
                 </Form>

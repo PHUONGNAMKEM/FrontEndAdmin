@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { create } from "zustand";
 import { CourseQuestion } from "src/types/course/CourseQuestion";
 import { fetchCourseQuestionsAPI, createCourseQuestionAPI, updateCourseQuestionAPI, deleteCourseQuestionAPI, } from "src/services/api.services";
@@ -70,7 +71,7 @@ export const useCourseQuestionStore = create<CourseQuestionStore>((set) => ({
                 }));
             }
             else {
-                const message = res.data?.message || res.message || "Xóa câu hỏi thất bại";
+                const message = res.data?.message || res.message || i18n.t("common.deleteFailed");
                 throw new Error(message);
             }
         } catch (err) {

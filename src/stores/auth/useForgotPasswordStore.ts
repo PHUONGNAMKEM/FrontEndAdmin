@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { create } from "zustand";
 import { forgotPasswordAPI } from "src/services/api.services";
 import { ForgotPasswordRequest } from "src/types/auth/ForgotPassword";
@@ -24,13 +25,13 @@ export const useForgotPasswordStore = create<ForgotPasswordStore>((set) => ({
 
             const msg =
                 (res.data && (res.data.message as string)) ||
-                "Vui lòng kiểm tra email để reset mật khẩu.";
+                i18n.t("resetPassword.successDesc");
 
             set({ successMessage: msg });
         } catch (error: any) {
             const msg =
                 error?.response?.data?.message ||
-                "Gửi email reset mật khẩu thất bại, vui lòng thử lại.";
+                i18n.t("resetPassword.failedDesc");
 
             set({ errorMessage: msg });
             throw error;

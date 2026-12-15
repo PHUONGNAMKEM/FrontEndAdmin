@@ -1,0 +1,19 @@
+{
+  "total": "Total shift templates:",
+  "code": "Shift code",
+  "name": "Shift name",
+  "time": "Time",
+  "hours": "Hours",
+  "searchPlaceholder": "Search shift templates...",
+  "add": "Add shift template",
+  "listTitle": "Shift templates",
+  "deleteConfirm": "Delete this shift template?",
+  "workingHours": "Working hours",
+  "breakMinutes": "Break (minutes)",
+  "totalHours": "Total working hours",
+  "selectHint": "Select a shift template to view details.",
+  "codeRequired": "Enter a shift code",
+  "nameRequired": "Enter a shift name",
+  "startTime": "Start time",
+  "endTime": "End time"
+}

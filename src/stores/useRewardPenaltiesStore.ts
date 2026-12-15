@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { extractEntity, upsertById } from "src/utils/entityResponse";
 import {
     fetchRewardPenaltiesAPI,
@@ -86,7 +87,7 @@ export const useRewardPenaltiesStore = create<RewardPenaltiesStore>((set, get) =
                 });
             }
             else {
-                const message = res.data?.message || res.message || "Xóa chi tiết thưởng/phạt thất bại";
+                const message = res.data?.message || res.message || i18n.t("common.deleteFailed");
                 throw new Error(message);
             }
         } catch (err) {

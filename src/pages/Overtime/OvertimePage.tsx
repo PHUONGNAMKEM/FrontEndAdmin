@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { Table, Space, Button, Input, Card, Descriptions, List, Typography, message, notification, Pagination, Popconfirm, Modal, Form, DatePicker, InputNumber, Select, } from "antd";
 import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
@@ -12,6 +13,7 @@ import dayjs from "dayjs";
 const { Title } = Typography;
 
 export const OvertimePage = () => {
+    const { t } = useTranslation();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedOT, setSelectedOT] = useState<Overtime | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -42,22 +44,22 @@ export const OvertimePage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Tổng số OT: <span>{meta?.total || 0}</span>
+                    {t("overtime.total")} <span>{meta?.total || 0}</span>
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [meta?.total]);
+    }, [meta?.total, t]);
 
     // Columns
     const columns = [
-        { title: "Nhân viên", dataIndex: "employeeFullName", key: "employeeFullName" },
-        { title: "Phòng ban", dataIndex: "departmentName", key: "departmentName" },
-        { title: "Chức vụ", dataIndex: "positionName", key: "positionName" },
-        { title: "Ngày", dataIndex: "date", key: "date", render: (val: string) => dayjs(val).format("DD/MM/YYYY") },
-        { title: "Giờ", dataIndex: "hours", key: "hours" },
-        { title: "Hệ số", dataIndex: "rate", key: "rate" },
-        { title: "Lý do", dataIndex: "reason", key: "reason", ellipsis: true },
+        { title: t("salary.table.employee"), dataIndex: "employeeFullName", key: "employeeFullName" },
+        { title: t("employee.departmentShort"), dataIndex: "departmentName", key: "departmentName" },
+        { title: t("employee.positionTitle"), dataIndex: "positionName", key: "positionName" },
+        { title: t("common.date"), dataIndex: "date", key: "date", render: (val: string) => dayjs(val).format("DD/MM/YYYY") },
+        { title: t("overtime.hours"), dataIndex: "hours", key: "hours" },
+        { title: t("overtime.rate"), dataIndex: "rate", key: "rate" },
+        { title: t("rewardPenalty.reason"), dataIndex: "reason", key: "reason", ellipsis: true },
     ];
 
     // CRUD logic
@@ -77,16 +79,16 @@ export const OvertimePage = () => {
             const old = selectedOT[k as keyof Overtime];
             if (v !== old && v !== undefined) changed[k as keyof Overtime] = v as any;
         });
-        if (!Object.keys(changed).length) return message.info("Không có thay đổi nào.");
+        if (!Object.keys(changed).length) return message.info(t("payroll.noChanges"));
 
         try {
             await updateOvertime(selectedOT.id, changed);
-            notification.success({ message: "Cập nhật OT thành công!" });
+            notification.success({ message: t("overtime.updateSuccess") });
             setSelectedOT((prev) => (prev ? { ...prev, ...changed } : prev));
             setIsEditing(false);
             fetchOvertime(currentPage, currentSize);
         } catch {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -94,11 +96,11 @@ export const OvertimePage = () => {
         if (!selectedOT) return;
         try {
             await deleteOvertime(selectedOT.id);
-            notification.success({ message: "Xóa OT thành công!" });
+            notification.success({ message: t("overtime.deleteSuccess") });
             setSelectedOT(null);
             fetchOvertime(currentPage, currentSize);
         } catch (error: any) {
-            notification.error({ message: "Xóa OT thất bại!", description: error.message });
+            notification.error({ message: t("overtime.deleteFailed"), description: error.message });
         }
     };
 
@@ -106,12 +108,12 @@ export const OvertimePage = () => {
         try {
             const values = await form.validateFields();
             await addOvertime(values);
-            notification.success({ message: "Thêm OT thành công!" });
+            notification.success({ message: t("overtime.createSuccess") });
             setModalOpen(false);
             form.resetFields();
             fetchOvertime(currentPage, currentSize);
         } catch {
-            notification.error({ message: "Thêm OT thất bại!" });
+            notification.error({ message: t("overtime.createFailed") });
         }
     };
 
@@ -126,11 +128,11 @@ export const OvertimePage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* Toolbar */}
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
                 <Input
-                    placeholder="Tìm kiếm OT..."
+                    placeholder={t("overtime.searchPlaceholder")}
                     prefix={<IconWrapper Icon={Search} />}
                     style={{ width: 320 }}
                     value={searchText}
@@ -183,34 +185,34 @@ export const OvertimePage = () => {
                                 <Title level={4}>{selectedOT.employeeFullName}</Title>
                                 <Space>
                                     <Button icon={<IconWrapper Icon={Edit3} />} onClick={handleEditToggle} />
-                                    <Popconfirm title="Xóa OT?" onConfirm={confirmDelete}>
+                                    <Popconfirm title={t("overtime.deleteConfirm")} onConfirm={confirmDelete}>
                                         <Button danger icon={<IconWrapper Icon={Trash} color="#ff4d4f" />} />
                                     </Popconfirm>
                                 </Space>
                             </div>
                             <Descriptions bordered column={1}>
-                                <Descriptions.Item label="Ngày">
+                                <Descriptions.Item label={t("common.date")}>
                                     {isEditing ? (
                                         <DatePicker value={dayjs(editedOT?.date)} onChange={(d) => handleChange("date", d?.toISOString())} />
                                     ) : (
                                         dayjs(selectedOT.date).format("DD/MM/YYYY")
                                     )}
                                 </Descriptions.Item>
-                                <Descriptions.Item label="Giờ">
+                                <Descriptions.Item label={t("overtime.hours")}>
                                     {isEditing ? (
                                         <InputNumber value={editedOT?.hours} onChange={(v) => handleChange("hours", v)} />
                                     ) : (
                                         selectedOT.hours
                                     )}
                                 </Descriptions.Item>
-                                <Descriptions.Item label="Hệ số">
+                                <Descriptions.Item label={t("overtime.rate")}>
                                     {isEditing ? (
                                         <InputNumber value={editedOT?.rate} onChange={(v) => handleChange("rate", v)} />
                                     ) : (
                                         selectedOT.rate
                                     )}
                                 </Descriptions.Item>
-                                <Descriptions.Item label="Lý do">
+                                <Descriptions.Item label={t("rewardPenalty.reason")}>
                                     {isEditing ? (
                                         <Input.TextArea value={editedOT?.reason} onChange={(e) => handleChange("reason", e.target.value)} />
                                     ) : (
@@ -220,42 +222,42 @@ export const OvertimePage = () => {
                             </Descriptions>
                             {isEditing && (
                                 <div className="flex justify-end mt-4">
-                                    <Button icon={<Ban size={16} />} onClick={handleCancel}>Hủy</Button>
+                                    <Button icon={<Ban size={16} />} onClick={handleCancel}>{t("common.cancel")}</Button>
                                     <Button type="primary" icon={<Check size={16} />} className="ml-4" onClick={handleUpdate}>
-                                        Cập nhật
+                                        {t("common.update")}
                                     </Button>
                                 </div>
                             )}
                         </>
                     ) : (
-                        <p>Chọn một bản ghi OT để xem chi tiết.</p>
+                        <p>{t("overtime.selectHint")}</p>
                     )}
                 </Card>
             )}
 
             {/* Modal Add */}
-            <Modal title="Thêm OT mới" open={isModalOpen} onCancel={() => setModalOpen(false)} onOk={handleAdd}>
+            <Modal title={t("overtime.addTitle")} open={isModalOpen} onCancel={() => setModalOpen(false)} onOk={handleAdd}>
                 <Form form={form} layout="vertical">
-                    <Form.Item label="Nhân viên" name="employeeId" rules={[{ required: true, message: "Chọn nhân viên" }]}>
+                    <Form.Item label={t("salary.table.employee")} name="employeeId" rules={[{ required: true, message: t("contract.selectEmployee") }]}>
                         <Select
                             showSearch
-                            placeholder="Chọn nhân viên"
+                            placeholder={t("contract.selectEmployee")}
                             options={employees.map((e) => ({
                                 value: e.id,
                                 label: e.fullName,
                             }))}
                         />
                     </Form.Item>
-                    <Form.Item label="Ngày" name="date" rules={[{ required: true, message: "Chọn ngày" }]}>
+                    <Form.Item label={t("common.date")} name="date" rules={[{ required: true, message: t("overtime.selectDate") }]}>
                         <DatePicker className="w-full" />
                     </Form.Item>
-                    <Form.Item label="Giờ làm thêm" name="hours" rules={[{ required: true }]}>
+                    <Form.Item label={t("overtime.overtimeHours")} name="hours" rules={[{ required: true }]}>
                         <InputNumber min={0.5} max={10} step={0.5} className="w-full" />
                     </Form.Item>
-                    <Form.Item label="Hệ số OT" name="rate" rules={[{ required: true }]}>
+                    <Form.Item label={t("salary.table.otRate")} name="rate" rules={[{ required: true }]}>
                         <InputNumber min={1} max={3} step={0.1} className="w-full" />
                     </Form.Item>
-                    <Form.Item label="Lý do" name="reason">
+                    <Form.Item label={t("rewardPenalty.reason")} name="reason">
                         <Input.TextArea rows={3} />
                     </Form.Item>
                 </Form>

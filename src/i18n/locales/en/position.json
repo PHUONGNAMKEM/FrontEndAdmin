@@ -1,0 +1,18 @@
+{
+  "total": "Total positions:",
+  "updateSuccess": "Position updated successfully!",
+  "updateFailed": "Failed to update position!",
+  "deleteSuccess": "Position deleted successfully!",
+  "deleteFailed": "Failed to delete position!",
+  "createSuccess": "Position added successfully!",
+  "createFailed": "Failed to add position!",
+  "name": "Position name",
+  "level": "Level",
+  "searchPlaceholder": "Search positions in the company...",
+  "add": "Add position",
+  "deleteTitle": "Delete position",
+  "deleteConfirm": "Are you sure you want to delete this position?",
+  "employeesShort": "Employees",
+  "selectHint": "Select a position to view details.",
+  "addTitle": "Add new position"
+}

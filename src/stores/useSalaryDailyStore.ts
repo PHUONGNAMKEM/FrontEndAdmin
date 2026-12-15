@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 // src/stores/useSalaryDailyStore.ts
 import { create } from "zustand";
 import { fetchSalaryDailyAPI } from "src/services/api.services";
@@ -27,7 +28,7 @@ export const useSalaryDailyStore = create<SalaryDailyStore>((set) => ({
 
         } catch (err: any) {
             console.error("Fetch salary daily failed:", err);
-            set({ error: err?.message ?? "Lỗi không xác định" });
+            set({ error: err?.message ?? i18n.t("common.unknownError") });
         } finally {
             set({ loading: false });
         }

@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { create } from "zustand";
 import {
     fetchNotificationsHistoryAPI,
@@ -40,7 +41,7 @@ export const useNotificationHistoryStore = create<NotificationHistoryStore>((set
             console.log("noti fetch bth: ", res);
 
             if (!Array.isArray(res.data)) {
-                throw new Error(res.message || "Lỗi API không xác định");
+                throw new Error(res.message || i18n.t("common.unknownError"));
             }
             const data = res.data[0];
             const notifications = data.result;

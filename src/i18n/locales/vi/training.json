@@ -1,0 +1,27 @@
+{
+  "status": {
+    "learning": "Đang học",
+    "completed": "Hoàn thành",
+    "notCompleted": "Không hoàn thành",
+    "failed": "Trượt"
+  },
+  "courseLabel": "Khóa học",
+  "score": "Điểm",
+  "searchPlaceholder": "Tìm theo tên nhân viên...",
+  "deleteConfirm": "Bạn chắc chắn muốn xóa?",
+  "selectHint": "Chọn một bản ghi để xem chi tiết.",
+  "allocSuccess": "Phân bổ thành công!",
+  "allocFailed": "Phân bổ thất bại!",
+  "reasonMissing": "Bạn chưa nhập lý do!",
+  "unassignSuccess": "Đã xóa phân bổ khỏi khóa học!",
+  "unassignFailed": "Xóa phân bổ thất bại!",
+  "allocEmployees": "Phân bổ nhân viên",
+  "searchByName": "Tìm kiếm theo tên...",
+  "notYetLearners": "Nhân viên chưa học khóa này",
+  "reasonPlaceholder": "Nhập lý do...",
+  "alloc": "Phân bổ",
+  "learners": "Danh sách đã học khóa này",
+  "removeConfirm": "Bạn chắc chắn muốn xóa nhân viên khỏi khóa này?",
+  "allocTitle": "Phân bổ nhân viên học khóa {{course}}",
+  "scoreValue": "Điểm: {{score}}"
+}

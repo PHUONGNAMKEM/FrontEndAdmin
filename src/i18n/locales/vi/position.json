@@ -1,0 +1,18 @@
+{
+  "total": "Tổng số chức vụ:",
+  "updateSuccess": "Cập nhật chức vụ thành công!",
+  "updateFailed": "Cập nhật chức vụ thất bại!",
+  "deleteSuccess": "Xóa chức vụ thành công!",
+  "deleteFailed": "Xóa chức vụ thất bại!",
+  "createSuccess": "Thêm chức vụ thành công!",
+  "createFailed": "Thêm chức vụ thất bại!",
+  "name": "Tên chức vụ",
+  "level": "Cấp bậc",
+  "searchPlaceholder": "Tìm kiếm chức vụ trong công ty...",
+  "add": "Thêm chức vụ",
+  "deleteTitle": "Xóa chức vụ",
+  "deleteConfirm": "Bạn chắc chắn muốn xóa chức vụ này?",
+  "employeesShort": "Số nhân viên",
+  "selectHint": "Chọn một chức vụ để xem chi tiết.",
+  "addTitle": "Thêm chức vụ mới"
+}

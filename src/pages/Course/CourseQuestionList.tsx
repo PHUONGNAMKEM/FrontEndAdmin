@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import {
     Table,
@@ -22,6 +23,7 @@ import { useCourseQuestionStore } from "src/stores/course/useCourseQuestionStore
 const { Title } = Typography;
 
 export const CourseQuestionList = () => {
+    const { t } = useTranslation();
     const { courseId } = useParams();
     const navigate = useNavigate();
     const { questions, meta, fetchQuestions, clearQuestions, updateQuestion, deleteQuestion } = useCourseQuestionStore();
@@ -48,11 +50,11 @@ export const CourseQuestionList = () => {
     const handleDelete = async (id: string) => {
         try {
             await deleteQuestion(id);
-            notification.success({ message: "Xóa câu hỏi thành công!" });
+            notification.success({ message: t("course.q.deleteSuccess") });
             if (courseId) fetchQuestions(courseId, current, pageSize, searchText);
         } catch (err) {
             console.error("Delete question failed:", err);
-            notification.error({ message: "Xóa câu hỏi thất bại!" });
+            notification.error({ message: t("course.q.deleteFailed") });
         }
     };
 
@@ -68,20 +70,20 @@ export const CourseQuestionList = () => {
             const values = await form.validateFields();
             if (!editingQuestion?.id) return;
             await updateQuestion(editingQuestion.id, values);
-            notification.success({ message: "Cập nhật câu hỏi thành công!" });
+            notification.success({ message: t("course.q.updateSuccess") });
             setIsEditModalOpen(false);
             fetchQuestions(courseId!, current, pageSize, searchText);
         } catch (err) {
             notification.error({
-                message: "Cập nhật câu hỏi thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại.",
+                message: t("course.q.updateFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
 
     const columns = [
         {
-            title: "Nội dung",
+            title: t("request.content"),
             dataIndex: "content",
             key: "content",
             render: (text: string) => <span>{text}</span>,
@@ -91,13 +93,13 @@ export const CourseQuestionList = () => {
         { title: "C", dataIndex: "c", key: "c" },
         { title: "D", dataIndex: "d", key: "d" },
         {
-            title: "Đáp án đúng",
+            title: t("course.q.correct"),
             dataIndex: "correct",
             key: "correct",
             render: (val: string) => <b style={{ color: "#1677ff" }}>{val}</b>,
         },
         {
-            title: "Thao tác",
+            title: t("common.actions"),
             key: "action",
             render: (_: any, record: CourseQuestion) => (
                 <Space>
@@ -107,8 +109,8 @@ export const CourseQuestionList = () => {
                         onClick={() => handleEdit(record)}
                     />
                     <Popconfirm
-                        title="Xóa câu hỏi"
-                        description="Bạn chắc chắn muốn xóa câu hỏi này?"
+                        title={t("course.q.deleteTitle")}
+                        description={t("course.q.deleteConfirmLong")}
                         onConfirm={() => handleDelete(record.id!)}
                     >
                         <Button
@@ -127,15 +129,15 @@ export const CourseQuestionList = () => {
             <div className="flex items-center justify-between mb-4">
                 <Space>
                     <Button icon={<ArrowLeft size={18} />} onClick={() => navigate(-1)}>
-                        Quay lại
+                        {t("common.back")}
                     </Button>
                     <Title level={4} style={{ margin: 0 }}>
-                        Danh sách câu hỏi của khóa học
+                        {t("course.q.listTitle")}
                     </Title>
                 </Space>
                 <Space>
                     <Input
-                        placeholder="Tìm kiếm câu hỏi..."
+                        placeholder={t("course.q.searchPlaceholder")}
                         prefix={<IconWrapper Icon={Search} />}
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
@@ -150,7 +152,7 @@ export const CourseQuestionList = () => {
                             navigate(`/courses/${courseId}/questions/create`)
                         }
                     >
-                        Thêm câu hỏi
+                        {t("course.q.add")}
                     </Button>
                 </Space>
             </div>
@@ -177,35 +179,35 @@ export const CourseQuestionList = () => {
 
             {/* ===== Modal Sửa Câu Hỏi ===== */}
             <Modal
-                title="Chỉnh sửa câu hỏi"
+                title={t("course.q.editTitle")}
                 open={isEditModalOpen}
                 onCancel={() => setIsEditModalOpen(false)}
                 onOk={handleUpdate}
-                okText="Lưu thay đổi"
-                cancelText="Hủy"
+                okText={t("common.saveChanges")}
+                cancelText={t("common.cancel")}
                 width={600}
             >
                 <Form form={form} layout="vertical">
                     <Form.Item
-                        label="Nội dung câu hỏi"
+                        label={t("course.q.content")}
                         name="content"
-                        rules={[{ required: true, message: "Nhập nội dung câu hỏi" }]}
+                        rules={[{ required: true, message: t("course.q.contentRequired") }]}
                     >
                         <Input.TextArea rows={2} maxLength={200} showCount />
                     </Form.Item>
-                    <Form.Item label="Đáp án A" name="a">
+                    <Form.Item label={t("course.q.answerA")} name="a">
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Đáp án B" name="b">
+                    <Form.Item label={t("course.q.answerB")} name="b">
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Đáp án C" name="c">
+                    <Form.Item label={t("course.q.answerC")} name="c">
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Đáp án D" name="d">
+                    <Form.Item label={t("course.q.answerD")} name="d">
                         <Input />
                     </Form.Item>
-                    <Form.Item label="Đáp án đúng" name="correct">
+                    <Form.Item label={t("course.q.correct")} name="correct">
                         <Radio.Group>
                             <Radio value="A">A</Radio>
                             <Radio value="B">B</Radio>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import {
     Table, Button, Space, Input, Modal, Form, Typography, notification,
@@ -16,6 +17,7 @@ import { ShiftTemplate } from "src/types/shift/ShiftTemplate";
 const { Title } = Typography;
 
 export const ShiftTemplatePage = () => {
+    const { t } = useTranslation();
 
     const [viewMode, setViewMode] = useState<"dashboard" | "list" | "detail">("dashboard");
     const [selectedItem, setSelectedItem] = useState<ShiftTemplate | null>(null);
@@ -51,11 +53,11 @@ export const ShiftTemplatePage = () => {
     useEffect(() => {
         setHeaderContent(
             <h2 className="text-xl font-bold text-[var(--text-color)]">
-                Tổng số mẫu ca: <span>{meta?.total || 0}</span>
+                {t("shiftTemplate.total")} <span>{meta?.total || 0}</span>
             </h2>
         );
         return () => setHeaderContent(null);
-    }, [meta?.total]);
+    }, [meta?.total, t]);
 
     // ===== CRUD =====
     const handleEditToggle = () => {
@@ -77,18 +79,18 @@ export const ShiftTemplatePage = () => {
         });
 
         if (Object.keys(changed).length === 0) {
-            notification.info({ message: "Không có thay đổi!" });
+            notification.info({ message: t("common.noChangesShort") });
             return;
         }
 
         try {
             await updateTemplate(selectedItem.id, changed);
-            notification.success({ message: "Cập nhật thành công!" });
+            notification.success({ message: t("common.updateSuccess") });
             fetchTemplates(currentPage, currentSize, searchText);
             setSelectedItem({ ...selectedItem, ...changed });
             setIsEditing(false);
         } catch {
-            notification.error({ message: "Cập nhật thất bại!" });
+            notification.error({ message: t("common.updateFailed") });
         }
     };
 
@@ -96,11 +98,11 @@ export const ShiftTemplatePage = () => {
         if (!selectedItem) return;
         try {
             await deleteTemplate(selectedItem.id);
-            notification.success({ message: "Xóa thành công!" });
+            notification.success({ message: t("common.deleteSuccess") });
             setSelectedItem(null);
             fetchTemplates(currentPage, currentSize, searchText);
         } catch (error: any) {
-            notification.error({ message: "Xóa thất bại!", description: error.message });
+            notification.error({ message: t("common.deleteFailed"), description: error.message });
         }
     };
 
@@ -108,12 +110,12 @@ export const ShiftTemplatePage = () => {
         try {
             const values = await form.validateFields();
             await addTemplate(values);
-            notification.success({ message: "Thêm thành công!" });
+            notification.success({ message: t("common.createSuccessShort") });
             form.resetFields();
             setModalOpen(false);
             fetchTemplates(currentPage, currentSize, searchText);
         } catch {
-            notification.error({ message: "Thêm thất bại!" });
+            notification.error({ message: t("common.createFailed") });
         }
     };
 
@@ -128,30 +130,30 @@ export const ShiftTemplatePage = () => {
 
     // ===== COLUMNS TABLE =====
     const columns = [
-        { title: "Mã ca", dataIndex: "code", key: "code" },
-        { title: "Tên ca", dataIndex: "name", key: "name" },
+        { title: t("shiftTemplate.code"), dataIndex: "code", key: "code" },
+        { title: t("shiftTemplate.name"), dataIndex: "name", key: "name" },
         {
-            title: "Thời gian",
+            title: t("shiftTemplate.time"),
             key: "time",
             render: (_: any, r: ShiftTemplate) => (
                 <span>{r.startTime} - {r.endTime}</span>
             )
         },
         {
-            title: "Số giờ",
+            title: t("shiftTemplate.hours"),
             dataIndex: "totalWorkingHours",
-            render: (v: number) => <Tag color="blue">{v} giờ</Tag>
+            render: (v: number) => <Tag color="blue">{t("common.hours", { count: v })}</Tag>
         }
     ];
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
 
             {/* ===== TOOLBAR ===== */}
             <div className="flex items-center justify-between mb-4">
 
                 <Input
-                    placeholder="Tìm kiếm mẫu ca..."
+                    placeholder={t("shiftTemplate.searchPlaceholder")}
                     prefix={<IconWrapper Icon={Search} />}
                     style={{ width: 320 }}
                     value={searchText}
@@ -187,7 +189,7 @@ export const ShiftTemplatePage = () => {
                         icon={<IconWrapper Icon={CirclePlus} color="#fff" />}
                         onClick={() => setModalOpen(true)}
                     >
-                        Thêm mẫu ca
+                        {t("shiftTemplate.add")}
                     </Button>
                 </Space>
             </div>
@@ -195,11 +197,11 @@ export const ShiftTemplatePage = () => {
             {/* ===== DASHBOARD ===== */}
             {viewMode === "dashboard" && (
                 <>
-                    <Title level={4}>Danh sách mẫu ca</Title>
+                    <Title level={4}>{t("shiftTemplate.listTitle")}</Title>
 
                     <Row gutter={[16, 16]} className="mt-2">
-                        {templates.map(t => (
-                            <Col xs={24} sm={12} md={8} lg={6} key={t.id}>
+                        {templates.map(tpl => (
+                            <Col xs={24} sm={12} md={8} lg={6} key={tpl.id}>
                                 <Card
                                     hoverable={false}
                                     className="
@@ -208,13 +210,13 @@ export const ShiftTemplatePage = () => {
                                     cursor-pointer 
                                     hover:shadow-[0_2px_8px_rgba(99,99,99,0.2)]"
                                     onClick={() => {
-                                        setSelectedItem(t);
+                                        setSelectedItem(tpl);
                                         setViewMode("detail");
                                     }}
                                 >
-                                    <Title className="min-h-[48px] max-h-[48px]" level={5}>{t.code} – {t.name}</Title>
-                                    <div>{t.startTime} - {t.endTime}</div>
-                                    <Tag color="blue">{t.totalWorkingHours} giờ</Tag>
+                                    <Title className="min-h-[48px] max-h-[48px]" level={5}>{tpl.code} – {tpl.name}</Title>
+                                    <div>{tpl.startTime} - {tpl.endTime}</div>
+                                    <Tag color="blue">{t("common.hours", { count: tpl.totalWorkingHours })}</Tag>
                                 </Card>
                             </Col>
                         ))}
@@ -263,7 +265,7 @@ export const ShiftTemplatePage = () => {
                                 <List.Item
                                     style={{
                                         cursor: "pointer",
-                                        background: selectedItem?.id === item.id ? "#e6f4ff" : "transparent",
+                                        background: selectedItem?.id === item.id ? "var(--surface-selected)" : "transparent",
                                         padding: 8,
                                         borderRadius: 6
                                     }}
@@ -310,14 +312,14 @@ export const ShiftTemplatePage = () => {
                                         />
 
                                         <Popconfirm
-                                            title="Xóa mẫu ca?"
+                                            title={t("shiftTemplate.deleteConfirm")}
                                             onConfirm={confirmDelete}
                                         >
                                             <Button
                                                 danger
                                                 icon={<IconWrapper Icon={Trash} color="#ff4d4f" />}
                                             >
-                                                Xóa
+                                                {t("common.delete")}
                                             </Button>
                                         </Popconfirm>
                                     </Space>
@@ -325,7 +327,7 @@ export const ShiftTemplatePage = () => {
 
                                 <Descriptions bordered column={1} size="middle">
 
-                                    <Descriptions.Item label="Mã ca">
+                                    <Descriptions.Item label={t("shiftTemplate.code")}>
                                         {isEditing ? (
                                             <Input
                                                 value={editedItem?.code}
@@ -334,7 +336,7 @@ export const ShiftTemplatePage = () => {
                                         ) : selectedItem.code}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Giờ làm việc">
+                                    <Descriptions.Item label={t("shiftTemplate.workingHours")}>
                                         {isEditing ? (
                                             <>
                                                 <Input
@@ -352,7 +354,7 @@ export const ShiftTemplatePage = () => {
                                         )}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Phút nghỉ">
+                                    <Descriptions.Item label={t("shiftTemplate.breakMinutes")}>
                                         {isEditing ? (
                                             <Input
                                                 value={editedItem?.breakDurationMinutes}
@@ -363,8 +365,8 @@ export const ShiftTemplatePage = () => {
                                         ) : selectedItem.breakDurationMinutes}
                                     </Descriptions.Item>
 
-                                    <Descriptions.Item label="Tổng giờ làm">
-                                        <Tag color="blue">{selectedItem.totalWorkingHours} giờ</Tag>
+                                    <Descriptions.Item label={t("shiftTemplate.totalHours")}>
+                                        <Tag color="blue">{t("common.hours", { count: selectedItem.totalWorkingHours })}</Tag>
                                     </Descriptions.Item>
 
                                     {/* <Descriptions.Item label="WorkDay">
@@ -376,7 +378,7 @@ export const ShiftTemplatePage = () => {
                                         ) : selectedItem.workDay}
                                     </Descriptions.Item> */}
 
-                                    <Descriptions.Item label="Mô tả">
+                                    <Descriptions.Item label={t("common.description")}>
                                         {isEditing ? (
                                             <Input.TextArea
                                                 rows={3}
@@ -391,7 +393,7 @@ export const ShiftTemplatePage = () => {
                                 {isEditing && (
                                     <div className="flex justify-end mt-4">
                                         <Button icon={<Ban size={16} />} onClick={() => setIsEditing(false)}>
-                                            Hủy
+                                            {t("common.cancel")}
                                         </Button>
                                         <Button
                                             type="primary"
@@ -399,13 +401,13 @@ export const ShiftTemplatePage = () => {
                                             className="ml-3"
                                             onClick={handleUpdate}
                                         >
-                                            Cập nhật
+                                            {t("common.update")}
                                         </Button>
                                     </div>
                                 )}
                             </>
                         ) : (
-                            <p>Chọn mẫu ca để xem chi tiết.</p>
+                            <p>{t("shiftTemplate.selectHint")}</p>
                         )}
                     </Card>
                 </div>
@@ -413,39 +415,39 @@ export const ShiftTemplatePage = () => {
 
             {/* ===== Modal Add ===== */}
             <Modal
-                title="Thêm mẫu ca"
+                title={t("shiftTemplate.add")}
                 open={isModalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleAdd}
-                okText="Thêm"
-                cancelText="Hủy"
+                okText={t("common.add")}
+                cancelText={t("common.cancel")}
             >
                 <Form form={form} layout="vertical">
                     <Form.Item
-                        label="Mã ca"
+                        label={t("shiftTemplate.code")}
                         name="code"
-                        rules={[{ required: true, message: "Nhập mã ca" }]}
+                        rules={[{ required: true, message: t("shiftTemplate.codeRequired") }]}
                     >
                         <Input />
                     </Form.Item>
 
                     <Form.Item
-                        label="Tên ca"
+                        label={t("shiftTemplate.name")}
                         name="name"
-                        rules={[{ required: true, message: "Nhập tên ca" }]}
+                        rules={[{ required: true, message: t("shiftTemplate.nameRequired") }]}
                     >
                         <Input />
                     </Form.Item>
 
-                    <Form.Item label="Giờ bắt đầu" name="startTime">
+                    <Form.Item label={t("shiftTemplate.startTime")} name="startTime">
                         <Input placeholder="HH:mm:ss" />
                     </Form.Item>
 
-                    <Form.Item label="Giờ kết thúc" name="endTime">
+                    <Form.Item label={t("shiftTemplate.endTime")} name="endTime">
                         <Input placeholder="HH:mm:ss" />
                     </Form.Item>
 
-                    <Form.Item label="Phút nghỉ" name="breakDurationMinutes">
+                    <Form.Item label={t("shiftTemplate.breakMinutes")} name="breakDurationMinutes">
                         <Input />
                     </Form.Item>
 
@@ -453,7 +455,7 @@ export const ShiftTemplatePage = () => {
                         <Input />
                     </Form.Item> */}
 
-                    <Form.Item label="Mô tả" name="description">
+                    <Form.Item label={t("common.description")} name="description">
                         <Input.TextArea rows={3} />
                     </Form.Item>
                 </Form>

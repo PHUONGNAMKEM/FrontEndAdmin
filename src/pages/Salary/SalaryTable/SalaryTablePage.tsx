@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import {
     Table,
@@ -31,6 +32,7 @@ const { Title } = Typography;
 const { MonthPicker } = DatePicker;
 
 export const SalaryTablePage = () => {
+    const { t } = useTranslation();
     const { salaryRecords, fetchSalaryTable, fetchSalaryAll, meta, finalBatchSalary } = useSalaryTableStore();
     const [viewMode, setViewMode] = useState<"list" | "detail">("list");
     const [selectedRecord, setSelectedRecord] = useState<SalaryRecord | null>(null);
@@ -80,12 +82,12 @@ export const SalaryTablePage = () => {
         setHeaderContent(
             <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold text-[var(--text-color)]">
-                    Bảng lương tháng {month.format("MM/YYYY")} ({salaryRecords?.length ?? 0} nhân viên)
+                    {t("salary.table.header", { month: month.format("MM/YYYY"), count: salaryRecords?.length ?? 0 })}
                 </h2>
             </div>
         );
         return () => setHeaderContent(null);
-    }, [setHeaderContent, meta?.total]);
+    }, [setHeaderContent, meta?.total, t]);
 
     const columns = [
         {
@@ -96,30 +98,30 @@ export const SalaryTablePage = () => {
             render: (_: any, __: any, index: number) => index + 1,
         },
         {
-            title: "Nhân viên",
+            title: t("salary.table.employee"),
             dataIndex: ["thongTinNhanVien", "fullName"],
             key: "fullName",
         },
         {
-            title: "Loại hợp đồng",
+            title: t("contract.contractType"),
             dataIndex: ["thongTinNhanVien", "contractType"],
             key: "contractType",
-            render: (text: string) => <Tag color="blue">{text === "FT" ? "Full-Time" : text === "PT" ? "Part-Time" : text === "Intern" ? "Thực tập sinh" : text === "Probation" ? "Thử việc" : text === "FixedTerm" ? "Có thời hạn" : "Thời vụ"}</Tag>,
+            render: (text: string) => <Tag color="blue">{text === "FT" ? t("contract.type.fullTime") : text === "PT" ? t("contract.type.partTime") : text === "Intern" ? t("contract.type.internLong") : text === "Probation" ? t("contract.type.probation") : text === "FixedTerm" ? t("contract.type.fixedTerm") : t("contract.type.seasonal")}</Tag>,
         },
         {
-            title: "Lương cơ bản",
+            title: t("contract.basicSalary"),
             dataIndex: ["thongTinNhanVien", "basicSalary"],
             key: "basicSalary",
             render: (value: number) => value.toLocaleString("vi-VN") + " đ",
         },
         {
-            title: "Lương bảo hiểm",
+            title: t("contract.insuranceSalary"),
             dataIndex: ["thongTinNhanVien", "insuranceSalary"],
             key: "insuranceSalary",
             render: (value: number) => value.toLocaleString("vi-VN") + " đ",
         },
         {
-            title: "Lương thực nhận",
+            title: t("salary.table.netSalary"),
             dataIndex: ["luong", "luongThucNhan"],
             key: "luongThucNhan",
             render: (value: number) => value.toLocaleString("vi-VN") + " đ",
@@ -128,7 +130,7 @@ export const SalaryTablePage = () => {
 
     const items = [
         {
-            label: 'Chi tiết từng ngày',
+            label: t("salary.table.dailyDetail"),
             key: '1',
             icon: <IconWrapper Icon={NotebookTabs} className="!mr-2 !ml-0 !mb-0 !mt-0" size={24} />,
         },
@@ -156,7 +158,7 @@ export const SalaryTablePage = () => {
             const res = await finalBatchSalary!(monthInput);
 
             message.success({
-                content: `Đã chốt lương tháng ${month.format("MM/YYYY")} thành công!`,
+                content: t("salary.table.closeSuccess", { month: month.format("MM/YYYY") }),
                 duration: 3,
             });
 
@@ -164,14 +166,14 @@ export const SalaryTablePage = () => {
             await fetchSalaryAll(monthInput, currentPage, currentSize, departmentId);
 
         } catch (err: any) {
-            message.error(err?.message || "Chốt lương thất bại!");
+            message.error(err?.message || t("salary.table.closeFailed"));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             {/* ===== HEADER TOOLBAR ===== */}
             <div className="flex justify-between mb-4">
                 <Space>
@@ -213,7 +215,7 @@ export const SalaryTablePage = () => {
                     <Select
                         size="large"
                         allowClear
-                        placeholder="Phòng ban"
+                        placeholder={t("employee.departmentShort")}
                         style={{ minWidth: 220 }}
                         value={departmentId}
                         options={departments.map((d: any) => ({
@@ -238,19 +240,19 @@ export const SalaryTablePage = () => {
                         }}
                         loading={loading}
                     >
-                        Làm mới
+                        {t("common.refresh")}
                     </Button>
 
                     {isMonthProcessed ? (
                         <Tag color="green" style={{ fontSize: 16, padding: "8px 16px" }}>
-                            Tháng {month.format("MM/YYYY")} đã chốt lương
+                            {t("salary.table.alreadyClosed", { month: month.format("MM/YYYY") })}
                         </Tag>
                     ) : (
                         <Popconfirm
-                            title={`Chốt lương tháng ${month.format("MM/YYYY")}?`}
+                            title={t("salary.table.closeConfirm", { month: month.format("MM/YYYY") })}
                             onConfirm={confirmFinishBatchSalary}
-                            okText="Chốt"
-                            cancelText="Hủy"
+                            okText={t("salary.table.closeOk")}
+                            cancelText={t("common.cancel")}
                         >
                             <Button
                                 // className="btn-finish-batch-salary"
@@ -258,7 +260,7 @@ export const SalaryTablePage = () => {
                                 icon={<IconWrapper Icon={BadgeCheck} color="#1677ff" />}
                                 loading={loading}
                             >
-                                Chốt lương tháng
+                                {t("salary.table.closeMonth")}
                             </Button>
                         </Popconfirm>
                     )}
@@ -293,7 +295,7 @@ export const SalaryTablePage = () => {
                             <>
                                 <div className="flex items-center justify-between">
                                     <Title level={4} className="mb-4">
-                                        Thông tin chi tiết nhân viên:{" "}
+                                        {t("salary.table.employeeDetail")}{" "}
                                         <Tag color="blue">
                                             {selectedRecord.thongTinNhanVien.employeeId}
                                         </Tag>
@@ -327,32 +329,32 @@ export const SalaryTablePage = () => {
                                     </Dropdown>
                                 </div>
 
-                                <Descriptions bordered column={1} title="Thông tin nhân viên" size="middle" layout="horizontal">
-                                    <Descriptions.Item label="Loại hợp đồng">
+                                <Descriptions bordered column={1} title={t("salary.table.employeeInfo")} size="middle" layout="horizontal">
+                                    <Descriptions.Item label={t("contract.contractType")}>
                                         {selectedRecord.thongTinNhanVien.contractType}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Lương cơ bản">
+                                    <Descriptions.Item label={t("contract.basicSalary")}>
                                         {selectedRecord.thongTinNhanVien.basicSalary.toLocaleString("vi-VN")} đ
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Lương bảo hiểm">
+                                    <Descriptions.Item label={t("contract.insuranceSalary")}>
                                         {selectedRecord.thongTinNhanVien.insuranceSalary.toLocaleString("vi-VN")} đ
                                     </Descriptions.Item>
                                 </Descriptions>
 
-                                <Descriptions bordered column={2} title="Chấm công" size="middle" style={{ marginTop: 24 }}>
-                                    <Descriptions.Item label="Công phân công">
+                                <Descriptions bordered column={2} title={t("salary.table.attendance")} size="middle" style={{ marginTop: 24 }}>
+                                    <Descriptions.Item label={t("salary.table.assignedDays")}>
                                         {selectedRecord.chamCong.soCongPhanCong}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Công thực tế">
+                                    <Descriptions.Item label={t("salary.table.actualDays")}>
                                         {selectedRecord.chamCong.soCongThucTe}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Đi muộn">
+                                    <Descriptions.Item label={t("salary.table.late")}>
                                         {selectedRecord.chamCong.soLanDiMuon}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Vắng">
+                                    <Descriptions.Item label={t("salary.table.absent")}>
                                         {selectedRecord.chamCong.soLanVang}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Về sớm">
+                                    <Descriptions.Item label={t("salary.table.leftEarly")}>
                                         {selectedRecord.chamCong.soLanVeSom}
                                     </Descriptions.Item>
                                     <Descriptions.Item label="">
@@ -360,45 +362,45 @@ export const SalaryTablePage = () => {
                                     </Descriptions.Item>
                                 </Descriptions>
 
-                                <Descriptions bordered column={2} title="Chi tiết lương" size="middle" style={{ marginTop: 24 }}>
-                                    <Descriptions.Item label="Tổng phụ cấp">
+                                <Descriptions bordered column={2} title={t("salary.table.salaryDetail")} size="middle" style={{ marginTop: 24 }}>
+                                    <Descriptions.Item label={t("salary.table.totalAllowance")}>
                                         {selectedRecord.luong.tongPhuCap.toLocaleString("vi-VN")} đ
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Thưởng">
+                                    <Descriptions.Item label={t("salary.table.bonus")}>
                                         <Tag color="orange" style={{ fontSize: 15 }}>
                                             +{selectedRecord.luong.tongThuong.toLocaleString("vi-VN")} đ
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Phạt">
+                                    <Descriptions.Item label={t("salary.table.penalty")}>
                                         <Tag color="red" style={{ fontSize: 15 }}>
                                             -{selectedRecord.luong.tongPhat.toLocaleString("vi-VN")} đ
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Bảo hiểm">
+                                    <Descriptions.Item label={t("salary.table.insurance")}>
                                         {selectedRecord.luong.baoHiem.toLocaleString("vi-VN")} đ
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Lương thực nhận">
+                                    <Descriptions.Item label={t("salary.table.netSalary")}>
                                         <Tag color="green" style={{ fontSize: 15 }}>
                                             {selectedRecord.luong.luongThucNhan.toLocaleString("vi-VN")} đ
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Hệ số OT">
+                                    <Descriptions.Item label={t("salary.table.otRate")}>
                                         {selectedRecord.luong.heSoOT}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Số giờ OT">
+                                    <Descriptions.Item label={t("salary.table.otHours")}>
                                         {selectedRecord.luong.soGioOT}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Lương OT">
+                                    <Descriptions.Item label={t("salary.table.otPay")}>
                                         {selectedRecord.luong.luongOT.toLocaleString("vi-VN")} đ
                                     </Descriptions.Item>
                                 </Descriptions>
 
                                 <div style={{ marginTop: 24, textAlign: "right" }}>
-                                    <Button onClick={() => setViewMode("list")}>Quay lại danh sách</Button>
+                                    <Button onClick={() => setViewMode("list")}>{t("common.backToList")}</Button>
                                 </div>
                             </>
                         ) : (
-                            <p>Chọn nhân viên để xem chi tiết lương.</p>
+                            <p>{t("salary.table.selectHint")}</p>
                         )}
                     </Card>
                 )

@@ -1,12 +1,14 @@
 import { Result, Button } from "antd";
 import { Link, useRouteError } from "react-router-dom";
 import { RouteError } from "../types/error/RouteError";
+import { useTranslation } from "react-i18next";
 
 export default function ErrorPage() {
     const error = useRouteError();
+    const { t } = useTranslation();
     console.error(error);
 
-    let errorMessage = "An unexpected error occurred";
+    let errorMessage = t("error.unexpected");
 
     if (typeof error === 'object' && error !== null) {
         const err = error as RouteError;
@@ -18,7 +20,7 @@ export default function ErrorPage() {
             status="404"
             title="Oops!"
             subTitle={errorMessage}
-            extra={<Button type="primary"><Link to="/">Back to homepage</Link></Button>}
+            extra={<Button type="primary"><Link to="/">{t("error.backHome")}</Link></Button>}
         />
     );
 }

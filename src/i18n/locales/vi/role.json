@@ -1,0 +1,15 @@
+{
+  "total": "Tổng số role:",
+  "updateSuccess": "Cập nhật role thành công!",
+  "deleteSuccess": "Xóa role thành công!",
+  "createSuccess": "Thêm role thành công!",
+  "name": "Tên role",
+  "userCount": "Số user",
+  "searchPlaceholder": "Tìm kiếm role...",
+  "add": "Thêm role",
+  "listTitle": "Danh sách role",
+  "deleteConfirm": "Xóa role?",
+  "permissions": "Các quyền",
+  "selectHint": "Chọn một role để xem chi tiết.",
+  "nameRequired": "Vui lòng nhập tên role!"
+}

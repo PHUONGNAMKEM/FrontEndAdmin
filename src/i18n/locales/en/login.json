@@ -1,0 +1,15 @@
+{
+  "success": "Logged in successfully",
+  "error": "Login failed",
+  "unknownError": "Unknown error",
+  "title": "Hello, Welcome Back",
+  "subtitle": "Hello, welcome back to your special place!",
+  "username": "Username",
+  "usernameRequired": "Please input your username!",
+  "password": "Password",
+  "passwordRequired": "Please input your password!",
+  "submit": "Login",
+  "goHome": "Go to homepage",
+  "forgot": "Forgot password?",
+  "resetHere": "Reset password here"
+}

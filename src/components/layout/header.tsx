@@ -19,12 +19,14 @@ import { ArrowBigRightDash, Bell, BellDot, BellRing, Cannabis, CircleArrowRight,
 import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
 import './header.scss';
 import { useNotificationHistoryStore } from "src/stores/notification/useNotificationHistoryStore";
+import { useTranslation } from "react-i18next";
 
 const Header = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { user, setUser } = useContext(AuthContext);
     const { theme } = useTheme();
+    const { t } = useTranslation();
     const isGuest = !user || user.username === "Guest";
 
     // Lấy path hiện tại từ URL, ví dụ: "/users"
@@ -55,11 +57,11 @@ const Header = () => {
             localStorage.removeItem("userId")
             localStorage.removeItem("hasChangedPassword")
             setUser(null);
-            message.success("Logout successfully")
+            message.success(t("header.logoutSuccess"))
             // redirect user to home page
             navigate("/", { replace: true });
         } catch (error) {
-            message.error("Logout failed");
+            message.error(t("header.logoutFailed"));
         }
         finally {
             setIsLoggingOut(false);
@@ -95,7 +97,7 @@ const Header = () => {
         ...(isGuest
             ? [
                 {
-                    label: <Link to={"/login"}>Login</Link>,
+                    label: <Link to={"/login"}>{t("header.login")}</Link>,
                     key: "login",
                     icon: <IconWrapper Icon={LogIn} />,
                 },
@@ -117,13 +119,13 @@ const Header = () => {
 
         ...(user ? [
             {
-                label: `Chào ${user.username}`,
+                label: t("header.greeting", { name: user.username }),
                 key: 'settings',
                 icon: role === "Admin" ? <IconWrapper Icon={Crown} color="#ffc401" /> : <IconWrapper Icon={Cannabis} color="#1f96f8" />,
             },
             ...(!isGuest) ? [
                 {
-                    label: <Link to={"/overview"}>Home</Link>,
+                    label: <Link to={"/overview"}>{t("header.home")}</Link>,
                     key: 'overview',
                     icon: <IconWrapper Icon={House} />,
                 },
@@ -132,9 +134,9 @@ const Header = () => {
                         <Badge count={unreadCount} offset={[10, -2]} color="red">
                             <Link
                                 to="/notification/history"
-                                className={theme === "dark" ? "text-[#ffffffa6]" : "text-black"}
+                                className={theme === "dark" ? "text-[#ffffffa6]" : "text-[var(--text-color)]"}
                             >
-                                Thông báo
+                                {t("header.notification")}
                             </Link>
                         </Badge>
                     ),
@@ -142,7 +144,7 @@ const Header = () => {
                     icon: <IconWrapper Icon={BellRing} />,
                     children: [
                         {
-                            label: <Link to={"/notification/history"}>Lịch sử thông báo</Link>,
+                            label: <Link to={"/notification/history"}>{t("header.notificationHistory")}</Link>,
                             key: 'noti-all',
                             icon: <IconWrapper Icon={ListTodo} />,
                         },
@@ -150,7 +152,7 @@ const Header = () => {
                             label: (
                                 <Link to="/notification/history?unread=true">
                                     <div className="flex">
-                                        <span>Thông báo chưa đọc của nhân viên</span>
+                                        <span>{t("header.unreadNotifications")}</span>
                                         <Badge count={unreadCount} color="red" />
                                     </div>
                                 </Link>
@@ -167,9 +169,9 @@ const Header = () => {
                 },
                 {
                     label: isLoggingOut ? (
-                        <span><Spin size="small" /> Logging out...</span>
+                        <span><Spin size="small" /> {t("header.loggingOut")}</span>
                     ) : (
-                        'Logout'
+                        t("header.logout")
                     ),
                     key: 'logout',
                     disabled: isLoggingOut, // ngăn spam click
@@ -185,7 +187,7 @@ const Header = () => {
             style={{ display: 'flex', justifyContent: 'flex-end' }}>
             {isLoggingOut && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-                    <Spin size="large" tip="Logging out..." />
+                    <Spin size="large" tip={t("header.loggingOut")} />
                 </div>
             )}
             <Menu

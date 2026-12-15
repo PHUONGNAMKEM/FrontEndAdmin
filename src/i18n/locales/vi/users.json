@@ -1,0 +1,12 @@
+{
+  "total": "Tổng số tài khoản:",
+  "createSuccess": "Thêm tài khoản thành công!",
+  "searchPlaceholder": "Tìm theo tên hoặc email...",
+  "filterRole": "Lọc theo Role",
+  "deleteTitle": "Xóa tài khoản?",
+  "deleteConfirm": "Bạn chắc chắn muốn xóa tài khoản này?",
+  "employeeEmail": "Email nhân viên",
+  "lastLogin": "Lần đăng nhập cuối",
+  "never": "Chưa bao giờ",
+  "selectHint": "Chọn một tài khoản để xem chi tiết."
+}

@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { create } from "zustand";
 import { fetchPayrollRunSalaryAPI } from "src/services/api.services";
 import { PaginationMeta } from "src/types/api";
@@ -31,7 +32,7 @@ export const usePayrollRunSalaryStore = create<PayrollRunSalaryStore>((set) => (
             });
         } catch (err: any) {
             console.error("Fetch payroll run salary failed:", err);
-            set({ loading: false, error: err.message || "Lỗi tải dữ liệu" });
+            set({ loading: false, error: err.message || i18n.t("common.loadError") });
         }
     },
 

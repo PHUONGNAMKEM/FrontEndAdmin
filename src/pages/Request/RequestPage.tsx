@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { Table, Tag, Space, Button, Typography, notification, Popconfirm, Modal, Input, } from "antd";
 import { IconWrapper } from "@components/customsIconLucide/IconWrapper";
@@ -11,6 +12,7 @@ import dayjs from "dayjs";
 const { Title } = Typography;
 
 export const RequestPage = () => {
+    const { t } = useTranslation();
     const { requests, meta, fetchRequests, updateStatus } = useRequestStore();
     const [loading, setLoading] = useState(false);
     const [searchParams, setSearchParams] = useSearchParams();
@@ -67,10 +69,10 @@ export const RequestPage = () => {
                 const res = await updateStatus(id, 1, approverUserId!, undefined, approvedHour);
 
                 if (res?.success) {
-                    notification.success({ message: "Thành công", description: res.message || "Yêu cầu đã được duyệt!" });
+                    notification.success({ message: t("common.success"), description: res.message || t("request.approvedMsg") });
                     fetchRequests(currentPage, currentSize);
                 } else {
-                    notification.error({ message: "Duyệt thất bại", description: res?.message || "Vui lòng thử lại" });
+                    notification.error({ message: t("request.approveFailed"), description: res?.message || t("common.tryAgain") });
                 }
                 return;
             }
@@ -79,15 +81,15 @@ export const RequestPage = () => {
             const res = await updateStatus(id, 1, approverUserId!);
 
             if (res?.success) {
-                notification.success({ message: "Thành công", description: res.message || "Yêu cầu đã được duyệt!" });
+                notification.success({ message: t("common.success"), description: res.message || t("request.approvedMsg") });
                 fetchRequests(currentPage, currentSize);
             } else {
-                notification.error({ message: "Duyệt thất bại", description: res?.message || "Vui lòng thử lại" });
+                notification.error({ message: t("request.approveFailed"), description: res?.message || t("common.tryAgain") });
             }
         } catch (err) {
             notification.error({
-                message: "Duyệt thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại",
+                message: t("request.approveFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
@@ -107,7 +109,7 @@ export const RequestPage = () => {
     // Khi từ chối yêu cầu - vì API backend chỉ chấp nhận 2 trạng thái approve và reject
     const handleReject = async () => {
         if (!rejectReason.trim()) {
-            notification.warning({ message: "Vui lòng nhập lý do từ chối!" });
+            notification.warning({ message: t("request.reasonRequired") });
             return;
         }
 
@@ -116,21 +118,21 @@ export const RequestPage = () => {
             console.log("Response from updateStatus:", res);
             if (res?.success) {
                 notification.success({
-                    message: "Yêu cầu đã bị từ chối!",
-                    description: res.message || "Đã gửi lý do từ chối",
+                    message: t("request.rejectedMsg"),
+                    description: res.message || t("request.reasonSent"),
                 });
                 closeRejectModal();
                 fetchRequests(currentPage, currentSize);
             } else {
                 notification.error({
-                    message: "Từ chối thất bại",
-                    description: res?.message || "Vui lòng thử lại",
+                    message: t("request.rejectFailed"),
+                    description: res?.message || t("common.tryAgain"),
                 });
             }
         } catch (err) {
             notification.error({
-                message: "Từ chối thất bại!",
-                description: (err as any)?.message || "Vui lòng thử lại",
+                message: t("request.rejectFailed"),
+                description: (err as any)?.message || t("common.tryAgain"),
             });
         }
     };
@@ -149,44 +151,44 @@ export const RequestPage = () => {
         //     key: "employeeCode",
         // },
         {
-            title: "Nhân viên",
+            title: t("salary.table.employee"),
             dataIndex: "employeeName",
             key: "employeeName",
         },
         {
-            title: "Tiêu đề",
+            title: t("contract.title"),
             dataIndex: "title",
             key: "title",
         },
         {
-            title: "Loại yêu cầu",
+            title: t("request.category"),
             dataIndex: "category",
             key: "category",
             // render: (text: string) => text.toUpperCase(),
         },
         {
-            title: "Nội dung",
+            title: t("request.content"),
             dataIndex: "description",
             key: "description",
             // render: (text: string) => text.toUpperCase(),
         },
         {
-            title: "Ngày tạo",
+            title: t("request.createdAt"),
             dataIndex: "createdAt",
             key: "createdAt",
         },
         {
-            title: "Trạng thái",
+            title: t("common.status"),
             dataIndex: "status",
             key: "status",
             render: (status: string) => (
                 <Tag color={statusColors[status]} style={{ textTransform: "capitalize" }}>
-                    {status}
+                    {t(`request.status.${status}`, { defaultValue: status })}
                 </Tag>
             ),
         },
         {
-            title: "Duyệt yêu cầu",
+            title: t("request.approveColumn"),
             key: "action",
             render: (record: Request) => {
                 const status = record.status;
@@ -203,10 +205,10 @@ export const RequestPage = () => {
                     return (
                         <Space>
                             <Popconfirm
-                                title="Xác nhận duyệt yêu cầu"
+                                title={t("request.approveConfirm")}
                                 onConfirm={() => handleApprove(record.id, record.category, record.fromDate, record.startTime, record.endTime)}
-                                okText="Duyệt"
-                                cancelText="Hủy"
+                                okText={t("request.approve")}
+                                cancelText={t("common.cancel")}
                             >
                                 <Button
                                     type="text"
@@ -215,10 +217,10 @@ export const RequestPage = () => {
                             </Popconfirm>
 
                             <Popconfirm
-                                title="Xác nhận từ chối yêu cầu"
+                                title={t("request.rejectConfirm")}
                                 onConfirm={() => openRejectModal(record.id)}
-                                okText="Từ chối"
-                                cancelText="Hủy"
+                                okText={t("request.reject")}
+                                cancelText={t("common.cancel")}
                             >
                                 <Button
                                     type="text"
@@ -247,7 +249,7 @@ export const RequestPage = () => {
     };
 
     return (
-        <div style={{ background: "#fff", padding: 16, borderRadius: 8 }}>
+        <div style={{ background: "var(--surface)", padding: 16, borderRadius: 8 }}>
             <div
                 style={{
                     display: "flex",
@@ -257,11 +259,11 @@ export const RequestPage = () => {
                 }}
             >
                 <Title level={4} style={{ margin: 0 }}>
-                    Danh sách yêu cầu ({meta?.total || 0})
+                    {t("request.listTitle", { count: meta?.total || 0 })}
                 </Title>
                 <Input
                     className="flex-1 mx-4"
-                    placeholder="Tìm kiếm yêu cầu (approved, pending, rejected)..."
+                    placeholder={t("request.searchPlaceholder")}
                     prefix={<IconWrapper Icon={Search} />}
                     style={{ width: 320 }}
                     value={searchText}
@@ -276,7 +278,7 @@ export const RequestPage = () => {
                         size="large"
                         className="mr-4"
                     >
-                        Yêu cầu chưa được duyệt
+                        {t("request.pendingOnly")}
                     </Button>
                     <Button
                         icon={<IconWrapper Icon={RefreshCcw} />}
@@ -284,7 +286,7 @@ export const RequestPage = () => {
                         loading={loading}
                         size="large"
                     >
-                        Làm mới
+                        {t("common.refresh")}
                     </Button>
                 </div>
             </div>
@@ -304,16 +306,16 @@ export const RequestPage = () => {
 
             {/* Nếu từ chối thì nhập lý do  */}
             <Modal
-                title="Nhập lý do từ chối"
+                title={t("request.reasonTitle")}
                 open={rejectModalOpen}
                 onOk={handleReject}
                 onCancel={() => setRejectModalOpen(false)}
-                okText="Gửi"
-                cancelText="Hủy"
+                okText={t("common.send")}
+                cancelText={t("common.cancel")}
             >
                 <TextArea
                     rows={4}
-                    placeholder="Nhập lý do từ chối yêu cầu này..."
+                    placeholder={t("request.reasonPlaceholder")}
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                 />

@@ -1,3 +1,4 @@
+import i18n from "src/i18n";
 import { extractEntity, upsertById } from "src/utils/entityResponse";
 import { create } from "zustand";
 import { fetchCourseAPI, createCourseAPI, updateCourseAPI, deleteCourseAPI, } from "src/services/api.services";
@@ -66,7 +67,7 @@ export const useCourseStore = create<CourseStore>((set, get) => ({
                 set({ courses: get().courses.filter((e) => e.id !== id) });
             }
             else {
-                const message = res.data?.message || res.message || "Xóa khóa học thất bại";
+                const message = res.data?.message || res.message || i18n.t("common.deleteFailed");
                 throw new Error(message);
             }
         } catch (err: any) {
